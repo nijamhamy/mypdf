@@ -46,7 +46,7 @@ export const metadata: Metadata = {
     locale: 'en_US',
     title: `${DEFAULT_TITLE} | mypdf.site`,
     description:
-      'Merge, split, compress, rotate, watermark, number and convert PDFs free in your browser. No signup. Files never leave your device.',
+      'Merge, split, compress, rotate, watermark, number and convert PDFs free in your browser. No signup. Files are not uploaded to our server for processing.',
     images: [{ url: '/og-image.png', width: 1200, height: 630, alt: 'mypdf.site – Free Online PDF Tools' }],
   },
 
@@ -130,7 +130,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </a>
 
         <Navbar />
-        <div id="main-content" className="flex-grow">{children}</div>
+        <div id="main-content" tabIndex={-1} className="flex-grow">
+          {children}
+        </div>
         <Footer />
 
         <script
