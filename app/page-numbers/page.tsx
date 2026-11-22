@@ -1,510 +1,300 @@
-'use client';
+import type { Metadata } from "next";
+import Link from "next/link";
+import AddPageNumbersClient from "./AddPageNumbersClient";
 
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { PDFDocument, rgb, StandardFonts, PDFFont } from 'pdf-lib';
-import { Hash, FileText, AlertCircle } from 'lucide-react';
-import FileDropzone from '@/components/pdf/FileDropzone';
-import ProcessButton from '@/components/pdf/ProcessButton';
-import ProcessingModal, { ProcessStatus } from '@/components/pdf/ProcessingModal';
-import {
-    formatBytes, bytesToBlob, parsePageRange, renderPdfThumbnails,
-} from '@/lib/pdf-utils';
-import ToolSeoContent from '@/components/ToolSeoContent';
+const SITE = "https://mypdf.site";
+const SLUG = "page-numbers";
+const PAGE_URL = `${SITE}/${SLUG}`;
+// 54 characters including " | MyPDF.site"
+const TITLE = "Add Page Numbers to a PDF Online for Free | MyPDF.site";
+// 152 characters
+const DESCRIPTION =
+    "Add page numbers to a PDF: choose position, number style, text format, start number and page range. Processed in your browser, not uploaded to a server.";
 
-type Position = 'tl' | 'tc' | 'tr' | 'bl' | 'bc' | 'br';
-type NumStyle = 'arabic' | 'romanLower' | 'romanUpper' | 'alphaLower' | 'alphaUpper';
-type Template = 'n' | 'page' | 'pageOf' | 'slash' | 'dash' | 'custom';
-type FontKey = 'helvetica' | 'helveticaBold' | 'times' | 'timesBold' | 'courier';
-
-const tick = () => new Promise<void>((r) => setTimeout(r, 20));
-
-const POSITIONS: { key: Position; label: string }[] = [
-    { key: 'tl', label: 'Top left' }, { key: 'tc', label: 'Top center' }, { key: 'tr', label: 'Top right' },
-    { key: 'bl', label: 'Bottom left' }, { key: 'bc', label: 'Bottom center' }, { key: 'br', label: 'Bottom right' },
-];
-
-const FONTS: Record<FontKey, { label: string; std: StandardFonts; css: string; weight: number }> = {
-    helvetica: { label: 'Helvetica', std: StandardFonts.Helvetica, css: 'Helvetica, Arial, sans-serif', weight: 400 },
-    helveticaBold: { label: 'Helvetica Bold', std: StandardFonts.HelveticaBold, css: 'Helvetica, Arial, sans-serif', weight: 700 },
-    times: { label: 'Times Roman', std: StandardFonts.TimesRoman, css: 'Times New Roman, serif', weight: 400 },
-    timesBold: { label: 'Times Bold', std: StandardFonts.TimesRomanBold, css: 'Times New Roman, serif', weight: 700 },
-    courier: { label: 'Courier', std: StandardFonts.Courier, css: 'Courier New, monospace', weight: 400 },
+export const metadata: Metadata = {
+    title: { absolute: TITLE },
+    description: DESCRIPTION,
+    alternates: { canonical: PAGE_URL },
+    openGraph: {
+        title: TITLE,
+        description: DESCRIPTION,
+        url: PAGE_URL,
+        siteName: "MyPDF",
+        type: "website",
+        locale: "en_US",
+    },
+    twitter: {
+        card: "summary",
+        title: TITLE,
+        description: DESCRIPTION,
+    },
 };
 
-function toRoman(num: number): string {
-    if (num <= 0) return String(num);
-    const map: [number, string][] = [
-        [1000, 'm'], [900, 'cm'], [500, 'd'], [400, 'cd'], [100, 'c'], [90, 'xc'],
-        [50, 'l'], [40, 'xl'], [10, 'x'], [9, 'ix'], [5, 'v'], [4, 'iv'], [1, 'i'],
-    ];
-    let n = num;
-    let out = '';
-    for (const [v, s] of map) while (n >= v) { out += s; n -= v; }
-    return out;
-}
+const FAQS = [
+    {
+        question: "Is my PDF uploaded to a server?",
+        answer:
+            "The page states that the PDF is processed in your browser and is not uploaded to our server. The numbers are drawn into a new copy that you download, and your original file is left as it is.",
+    },
+    {
+        question: "What does N mean in Page 1 of N?",
+        answer:
+            "The total is not the page count of the file. It is the last number in the sequence that this run will print, calculated as the start number plus the number of numbered pages minus one. In a 10-page file with the first page skipped, the pages show Page 1 of 9 up to Page 9 of 9.",
+    },
+    {
+        question: "How do I start numbering on page 3?",
+        answer:
+            "Type a range such as 3-12 in the pages box. Numbering counts only the pages that are numbered, so page 3 receives the start number, which is 1 unless you change it. Pages outside the range are left untouched.",
+    },
+    {
+        question: "Can I use Roman numerals or letters?",
+        answer:
+            "Yes. The number style menu offers i, ii, iii, I, II, III, a, b, c and A, B, C. Letters continue after z with aa, ab and so on.",
+    },
+    {
+        question: "Can I use text in other languages?",
+        answer:
+            "The tool draws text with built-in PDF fonts, and it removes characters outside basic Latin ranges from the label. A custom label in another script may therefore lose its letters. Test a short sample first.",
+    },
+    {
+        question: "How does the book layout option work?",
+        answer:
+            "Turn on the mirror option. On even-numbered pages such as 2, 4 and 6, a left position moves to the right and a right position moves to the left. Centered positions stay where they are, and the preview shows page 1 only.",
+    },
+];
 
-function toAlpha(num: number): string {
-    if (num <= 0) return String(num);
-    let n = num;
-    let out = '';
-    while (n > 0) {
-        const r = (n - 1) % 26;
-        out = String.fromCharCode(97 + r) + out;
-        n = Math.floor((n - 1) / 26);
-    }
-    return out;
-}
+const RELATED = [
+    { href: "/merge-pdf", name: "Merge PDF", desc: "Combine several PDF files into a single document." },
+    { href: "/split-pdf", name: "Split PDF", desc: "Extract, delete or divide pages from a PDF." },
+    { href: "/rotate-pdf", name: "Rotate PDF", desc: "Turn pages that were scanned or saved sideways." },
+    { href: "/edit-pdf", name: "Edit PDF", desc: "Make changes to a PDF directly in your browser." },
+    { href: "/compress-pdf", name: "Compress PDF", desc: "Try to reduce the size of a heavy PDF." },
+    { href: "/pdf-to-jpg", name: "PDF to JPG", desc: "Turn PDF pages into JPG images." },
+    { href: "/jpg-to-pdf", name: "JPG to PDF", desc: "Put JPG images into a PDF file." },
+    { href: "/pdf-to-word", name: "PDF to Word", desc: "Convert a PDF into an editable Word file." },
+];
 
-function styleNumber(n: number, style: NumStyle): string {
-    switch (style) {
-        case 'romanLower': return toRoman(n);
-        case 'romanUpper': return toRoman(n).toUpperCase();
-        case 'alphaLower': return toAlpha(n);
-        case 'alphaUpper': return toAlpha(n).toUpperCase();
-        default: return String(n);
-    }
-}
+const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+        {
+            "@type": "WebApplication",
+            "@id": `${PAGE_URL}#webapp`,
+            name: "Add Page Numbers - MyPDF",
+            url: PAGE_URL,
+            description: DESCRIPTION,
+            applicationCategory: "UtilitiesApplication",
+            operatingSystem: "Any",
+            browserRequirements: "Requires a modern web browser with JavaScript enabled",
+            inLanguage: "en",
+            isAccessibleForFree: true,
+            offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+            featureList: [
+                "Six number positions with an optional book-layout mirror",
+                "Arabic, Roman and letter number styles",
+                "Preset or custom text with n and total placeholders",
+                "Start number, page range and skip-first-page options",
+                "Font, size, margin and color settings with a live preview",
+            ],
+            breadcrumb: { "@id": `${PAGE_URL}#breadcrumb` },
+        },
+        {
+            "@type": "FAQPage",
+            "@id": `${PAGE_URL}#faq`,
+            mainEntity: FAQS.map((faq) => ({
+                "@type": "Question",
+                name: faq.question,
+                acceptedAnswer: { "@type": "Answer", text: faq.answer },
+            })),
+        },
+        {
+            "@type": "BreadcrumbList",
+            "@id": `${PAGE_URL}#breadcrumb`,
+            itemListElement: [
+                { "@type": "ListItem", position: 1, name: "Home", item: `${SITE}/` },
+                { "@type": "ListItem", position: 2, name: "Add Page Numbers", item: PAGE_URL },
+            ],
+        },
+    ],
+};
 
-function buildText(template: Template, custom: string, n: number, total: number, style: NumStyle): string {
-    const ns = styleNumber(n, style);
-    const ts = styleNumber(total, style);
-    let t: string;
-    switch (template) {
-        case 'page': t = `Page ${ns}`; break;
-        case 'pageOf': t = `Page ${ns} of ${ts}`; break;
-        case 'slash': t = `${ns} / ${ts}`; break;
-        case 'dash': t = `- ${ns} -`; break;
-        case 'custom': t = (custom || '{n}').replace(/\{n\}/g, ns).replace(/\{total\}/g, ts); break;
-        default: t = ns;
-    }
-    return t.replace(/[^\x20-\x7E\xA0-\xFF]/g, '');
-}
+const th = "border border-gray-300 bg-gray-100 px-3 py-2 text-left font-semibold text-gray-900";
+const td = "border border-gray-300 px-3 py-2 align-top text-gray-800";
 
-function hexToRgb(hex: string) {
-    const h = hex.replace('#', '');
-    const v = parseInt(h.length === 3 ? h.split('').map((c) => c + c).join('') : h, 16);
-    return rgb(((v >> 16) & 255) / 255, ((v >> 8) & 255) / 255, (v & 255) / 255);
-}
-
-export default function AddPageNumbersPage() {
-    const [file, setFile] = useState<File | null>(null);
-    const [pageCount, setPageCount] = useState(0);
-    const [pageSize, setPageSize] = useState<{ w: number; h: number } | null>(null);
-    const [thumb, setThumb] = useState<string | null>(null);
-    const [loadError, setLoadError] = useState<string | null>(null);
-
-    const [position, setPosition] = useState<Position>('bc');
-    const [mirror, setMirror] = useState(false);
-    const [numStyle, setNumStyle] = useState<NumStyle>('arabic');
-    const [template, setTemplate] = useState<Template>('pageOf');
-    const [custom, setCustom] = useState('Page {n} of {total}');
-    const [startNum, setStartNum] = useState(1);
-    const [range, setRange] = useState('');
-    const [skipFirst, setSkipFirst] = useState(false);
-    const [fontKey, setFontKey] = useState<FontKey>('helvetica');
-    const [fontSize, setFontSize] = useState(12);
-    const [color, setColor] = useState('#444444');
-    const [margin, setMargin] = useState(30);
-    const [outName, setOutName] = useState('numbered');
-
-    const [status, setStatus] = useState<ProcessStatus>('idle');
-    const [progress, setProgress] = useState(0);
-    const [message, setMessage] = useState('');
-    const [result, setResult] = useState<Blob | null>(null);
-    const [modalError, setModalError] = useState<string | null>(null);
-    const cancelRef = useRef(false);
-    const loadToken = useRef(0);
-
-    const loadFile = async (files: File[]) => {
-        const f = files[0];
-        if (!f) return;
-        const token = ++loadToken.current;
-        setLoadError(null);
-        setThumb(null);
-        try {
-            const doc = await PDFDocument.load(await f.arrayBuffer(), { ignoreEncryption: true });
-            const first = doc.getPage(0);
-            const { width, height } = first.getSize();
-            setFile(f);
-            setPageCount(doc.getPageCount());
-            setPageSize({ w: width, h: height });
-            setRange('');
-            let got = false;
-            renderPdfThumbnails(
-                f,
-                (_i, url) => { if (token === loadToken.current) { setThumb(url); } got = true; },
-                () => got || token !== loadToken.current,
-                420
-            ).catch(() => { /* preview is optional */ });
-        } catch {
-            setLoadError('This PDF could not be read. It may be corrupted or password protected.');
-        }
-    };
-
-    const rangeIndices = useMemo(() => {
-        if (!pageCount) return null;
-        return parsePageRange(range, pageCount);
-    }, [range, pageCount]);
-
-    const rangeInvalid = range.trim() !== '' && rangeIndices === null;
-
-    const targetIndices = useMemo(() => {
-        const base = rangeIndices ?? [];
-        const sorted = Array.from(new Set(base)).sort((a, b) => a - b);
-        return skipFirst ? sorted.filter((i) => i !== 0) : sorted;
-    }, [rangeIndices, skipFirst]);
-
-    const lastNumber = startNum + Math.max(targetIndices.length, 1) - 1;
-    const previewText = buildText(template, custom, startNum, lastNumber, numStyle);
-
-    const PREVIEW_W = 280;
-    const scale = pageSize ? PREVIEW_W / pageSize.w : 1;
-    const previewH = pageSize ? pageSize.h * scale : 0;
-
-    const previewStyle = (): React.CSSProperties => {
-        const base: React.CSSProperties = {
-            position: 'absolute',
-            fontSize: fontSize * scale,
-            color,
-            fontFamily: FONTS[fontKey].css,
-            fontWeight: FONTS[fontKey].weight,
-            lineHeight: 1,
-            whiteSpace: 'nowrap',
-        };
-        const m = margin * scale;
-        if (position.startsWith('t')) base.top = m; else base.bottom = m;
-        if (position.endsWith('l')) base.left = m;
-        else if (position.endsWith('r')) base.right = m;
-        else { base.left = '50%'; base.transform = 'translateX(-50%)'; }
-        return base;
-    };
-
-    const handleProcess = async () => {
-        if (!file) return;
-        cancelRef.current = false;
-        setResult(null);
-        setModalError(null);
-        setProgress(0);
-        setMessage('Loading PDF...');
-        setStatus('processing');
-        await tick();
-
-        try {
-            const pdf = await PDFDocument.load(await file.arrayBuffer(), { ignoreEncryption: true });
-            const font: PDFFont = await pdf.embedFont(FONTS[fontKey].std);
-            const pages = pdf.getPages();
-            const textColor = hexToRgb(color);
-            const total = targetIndices.length;
-            const last = startNum + total - 1;
-
-            for (let k = 0; k < total; k++) {
-                if (cancelRef.current) return;
-                const pageIndex = targetIndices[k];
-                const page = pages[pageIndex];
-                const { width, height } = page.getSize();
-                const text = buildText(template, custom, startNum + k, last, numStyle);
-                const tw = font.widthOfTextAtSize(text, fontSize);
-
-                let hAlign = position.slice(1) as 'l' | 'c' | 'r';
-                if (mirror && pageIndex % 2 === 1) {
-                    if (hAlign === 'l') hAlign = 'r';
-                    else if (hAlign === 'r') hAlign = 'l';
-                }
-                const x = hAlign === 'l' ? margin : hAlign === 'r' ? width - margin - tw : (width - tw) / 2;
-                const y = position.startsWith('t') ? height - margin - fontSize : margin;
-
-                page.drawText(text, { x, y, size: fontSize, font, color: textColor });
-
-                if (k % 10 === 0 || k === total - 1) {
-                    setMessage(`Numbering page ${k + 1} of ${total}`);
-                    setProgress(((k + 1) / total) * 90);
-                    await tick();
-                }
-            }
-
-            if (cancelRef.current) return;
-            setMessage('Saving PDF...');
-            setProgress(95);
-            await tick();
-            const bytes = await pdf.save();
-
-            if (cancelRef.current) return;
-            setResult(bytesToBlob(bytes));
-            setProgress(100);
-            await new Promise((r) => setTimeout(r, 400));
-            setStatus('done');
-        } catch (e) {
-            console.error(e);
-            setModalError('Failed to add page numbers. Please try again.');
-            setStatus('error');
-        }
-    };
-
-    const handleCancel = () => { cancelRef.current = true; setStatus('idle'); setProgress(0); };
-    const closeModal = () => { setStatus('idle'); setModalError(null); };
-
-    const resetAll = () => {
-        loadToken.current++;
-        setFile(null);
-        setThumb(null);
-        setPageCount(0);
-        setPageSize(null);
-        setResult(null);
-        setStatus('idle');
-        setProgress(0);
-        setLoadError(null);
-    };
-
-    useEffect(() => () => { loadToken.current++; }, []);
-
-    const safeName = (outName.trim() || 'numbered').replace(/[\\/:*?"<>|]/g, '_');
-    const selectCls = 'w-full px-3 py-2 text-sm border border-gray-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-pink-500';
-    const labelCls = 'block text-xs font-semibold text-gray-600 mb-1';
-    const canRun = !!file && targetIndices.length > 0 && !rangeInvalid;
-
+export default function PageNumbersPage() {
     return (
-        <main className="min-h-screen bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
-            <div className="max-w-5xl mx-auto bg-white rounded-2xl shadow-sm border border-gray-100 p-6 sm:p-10">
-                <div className="text-center mb-8">
-                    <div className="inline-flex items-center justify-center w-16 h-16 bg-pink-50 text-pink-600 rounded-2xl mb-4">
-                        <Hash className="w-8 h-8" />
-                    </div>
-                    <h1 className="text-3xl sm:text-4xl font-extrabold text-gray-900">
-                        Add Page Numbers to PDF Online Free
-                    </h1>
-
-                    <p className="text-gray-600 mt-3 max-w-3xl mx-auto">
-                        Add page numbers to PDF files online for free. Choose the position,
-                        number style, text format, starting number and font, then preview and
-                        download your numbered PDF directly from your browser — no signup and no
-                        file upload.
-                    </p>
-                </div>
-
-                {!file ? (
-                    <FileDropzone onFiles={loadFile} multiple={false} label="Click to select a PDF file" />
-                ) : (
-                    <div className="space-y-6">
-                        <div className="flex items-center justify-between p-4 bg-pink-50 rounded-xl border border-pink-100">
-                            <div className="flex items-center gap-3 min-w-0">
-                                <FileText className="w-6 h-6 text-pink-600 shrink-0" />
-                                <div className="min-w-0">
-                                    <p className="font-semibold text-gray-800 truncate">{file.name}</p>
-                                    <p className="text-xs text-pink-700 font-medium">
-                                        {pageCount} pages · {formatBytes(file.size)}
-                                    </p>
-                                </div>
-                            </div>
-                            <button type="button" onClick={resetAll} className="text-sm text-red-600 hover:underline font-medium shrink-0">
-                                Change file
-                            </button>
-                        </div>
-
-                        <div className="grid grid-cols-1 lg:grid-cols-[1fr_300px] gap-6">
-                            <div className="space-y-5 order-2 lg:order-1">
-                                <section className="p-4 rounded-2xl border border-gray-200 bg-gray-50">
-                                    <h4 className="text-sm font-bold text-gray-800 mb-3">Position</h4>
-                                    <div className="grid grid-cols-3 gap-2 max-w-sm">
-                                        {POSITIONS.map((p) => (
-                                            <button
-                                                type="button"
-                                                key={p.key}
-                                                onClick={() => setPosition(p.key)}
-                                                className={`px-2 py-2 text-xs rounded-lg border ${position === p.key
-                                                    ? 'bg-pink-600 text-white border-pink-600'
-                                                    : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-100'
-                                                    }`}
-                                            >
-                                                {p.label}
-                                            </button>
-                                        ))}
-                                    </div>
-                                    <label className="mt-3 flex items-center gap-2 text-sm text-gray-700">
-                                        <input type="checkbox" checked={mirror} onChange={(e) => setMirror(e.target.checked)} className="accent-pink-600" />
-                                        Mirror left/right on even pages (book layout)
-                                    </label>
-                                </section>
-
-                                <section className="p-4 rounded-2xl border border-gray-200 bg-gray-50">
-                                    <h4 className="text-sm font-bold text-gray-800 mb-3">Format</h4>
-                                    <div className="grid grid-cols-2 gap-3">
-                                        <div>
-                                            <label className={labelCls}>Number style</label>
-                                            <select value={numStyle} onChange={(e) => setNumStyle(e.target.value as NumStyle)} className={selectCls}>
-                                                <option value="arabic">1, 2, 3</option>
-                                                <option value="romanLower">i, ii, iii</option>
-                                                <option value="romanUpper">I, II, III</option>
-                                                <option value="alphaLower">a, b, c</option>
-                                                <option value="alphaUpper">A, B, C</option>
-                                            </select>
-                                        </div>
-                                        <div>
-                                            <label className={labelCls}>Text format</label>
-                                            <select value={template} onChange={(e) => setTemplate(e.target.value as Template)} className={selectCls}>
-                                                <option value="n">1</option>
-                                                <option value="page">Page 1</option>
-                                                <option value="pageOf">Page 1 of N</option>
-                                                <option value="slash">1 / N</option>
-                                                <option value="dash">- 1 -</option>
-                                                <option value="custom">Custom…</option>
-                                            </select>
-                                        </div>
-                                        {template === 'custom' && (
-                                            <div className="col-span-2">
-                                                <label className={labelCls}>Custom text — use {'{n}'} and {'{total}'}</label>
-                                                <input
-                                                    value={custom}
-                                                    onChange={(e) => setCustom(e.target.value)}
-                                                    className={selectCls}
-                                                    placeholder="Invoice page {n}/{total}"
-                                                />
-                                            </div>
-                                        )}
-                                        <div>
-                                            <label className={labelCls}>Start number</label>
-                                            <input
-                                                type="number"
-                                                min={1}
-                                                value={startNum}
-                                                onChange={(e) => setStartNum(Math.max(1, parseInt(e.target.value || '1', 10)))}
-                                                className={selectCls}
-                                            />
-                                        </div>
-                                        <div>
-                                            <label className={labelCls}>Pages to number (blank = all)</label>
-                                            <input
-                                                value={range}
-                                                onChange={(e) => setRange(e.target.value)}
-                                                placeholder="e.g. 2-10, 12"
-                                                className={`${selectCls} ${rangeInvalid ? 'border-red-500' : ''}`}
-                                            />
-                                        </div>
-                                    </div>
-                                    {rangeInvalid && (
-                                        <p className="mt-2 text-xs text-red-600">Use pages from 1 to {pageCount}, e.g. 1-3, 5.</p>
-                                    )}
-                                    <label className="mt-3 flex items-center gap-2 text-sm text-gray-700">
-                                        <input type="checkbox" checked={skipFirst} onChange={(e) => setSkipFirst(e.target.checked)} className="accent-pink-600" />
-                                        Skip the first page (cover page)
-                                    </label>
-                                </section>
-
-                                <section className="p-4 rounded-2xl border border-gray-200 bg-gray-50">
-                                    <h4 className="text-sm font-bold text-gray-800 mb-3">Look</h4>
-                                    <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                                        <div className="col-span-2 md:col-span-1">
-                                            <label className={labelCls}>Font</label>
-                                            <select value={fontKey} onChange={(e) => setFontKey(e.target.value as FontKey)} className={selectCls}>
-                                                {Object.entries(FONTS).map(([k, v]) => (
-                                                    <option key={k} value={k}>{v.label}</option>
-                                                ))}
-                                            </select>
-                                        </div>
-                                        <div>
-                                            <label className={labelCls}>Size (pt)</label>
-                                            <input
-                                                type="number" min={6} max={72} value={fontSize}
-                                                onChange={(e) => setFontSize(Math.min(72, Math.max(6, parseInt(e.target.value || '12', 10))))}
-                                                className={selectCls}
-                                            />
-                                        </div>
-                                        <div>
-                                            <label className={labelCls}>Margin (pt)</label>
-                                            <input
-                                                type="number" min={5} max={150} value={margin}
-                                                onChange={(e) => setMargin(Math.min(150, Math.max(5, parseInt(e.target.value || '30', 10))))}
-                                                className={selectCls}
-                                            />
-                                        </div>
-                                        <div>
-                                            <label className={labelCls}>Color</label>
-                                            <input
-                                                type="color" value={color}
-                                                onChange={(e) => setColor(e.target.value)}
-                                                className="w-full h-9 p-1 border border-gray-300 rounded-lg bg-white cursor-pointer"
-                                            />
-                                        </div>
-                                    </div>
-                                </section>
-                            </div>
-
-                            <aside className="order-1 lg:order-2">
-                                <div className="lg:sticky lg:top-6">
-                                    <p className="text-xs font-semibold text-gray-600 mb-2 text-center">Live preview (page 1)</p>
-                                    <div
-                                        className="relative mx-auto bg-white border border-gray-300 shadow-md overflow-hidden"
-                                        style={{ width: PREVIEW_W, height: previewH || 360 }}
-                                    >
-                                        {thumb ? (
-                                            // eslint-disable-next-line @next/next/no-img-element
-                                            <img src={thumb} alt="Page 1" className="absolute inset-0 w-full h-full object-fill" draggable={false} />
-                                        ) : (
-                                            <div className="absolute inset-0 flex items-center justify-center text-xs text-gray-400">
-                                                Loading preview…
-                                            </div>
-                                        )}
-                                        <span style={previewStyle()}>{previewText}</span>
-                                    </div>
-                                    <p className="mt-2 text-xs text-gray-500 text-center">
-                                        {targetIndices.length} of {pageCount} pages will be numbered
-                                    </p>
-                                </div>
-                            </aside>
-                        </div>
-
-                        <div className="flex flex-col sm:flex-row gap-3 sm:items-center">
-                            <div className="flex items-center border border-gray-300 rounded-xl overflow-hidden sm:w-72">
-                                <input
-                                    value={outName}
-                                    onChange={(e) => setOutName(e.target.value)}
-                                    className="flex-1 px-3 py-3 text-sm focus:outline-none min-w-0"
-                                    placeholder="File name"
-                                />
-                                <span className="px-3 text-sm text-gray-500 bg-gray-50 py-3">.pdf</span>
-                            </div>
-                            <div className="flex-1">
-                                <ProcessButton
-                                    onClick={handleProcess}
-                                    loading={status === 'processing'}
-                                    disabled={!canRun}
-                                    label="Add Page Numbers"
-                                    loadingLabel="Adding numbers..."
-                                />
-                            </div>
-                        </div>
-                    </div>
-                )}
-
-                {loadError && (
-                    <div className="mt-6 flex items-start gap-2 p-4 bg-red-50 border border-red-200 text-red-700 rounded-xl text-sm">
-                        <AlertCircle className="w-5 h-5 shrink-0" /> <span>{loadError}</span>
-                    </div>
-                )}
+        <>
+            <script
+                type="application/ld+json"
+                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
+            />
+            <div className="bg-gray-50 px-4 pt-6 sm:px-6 lg:px-8">
+                <nav aria-label="Breadcrumb" className="mx-auto max-w-5xl text-sm text-gray-800">
+                    <ol className="flex flex-wrap items-center gap-2">
+                        <li>
+                            <Link href="/" className="font-medium text-pink-700 underline-offset-2 hover:underline">Home</Link>
+                        </li>
+                        <li aria-hidden="true">/</li>
+                        <li aria-current="page" className="font-semibold text-gray-900">Add Page Numbers</li>
+                    </ol>
+                </nav>
             </div>
+            <AddPageNumbersClient>
+                <article className="mx-auto mt-8 max-w-5xl rounded-2xl border border-gray-100 bg-white p-6 text-gray-800 shadow-sm sm:p-10">
+                    <h2 className="text-2xl font-bold text-gray-900">Add Page Numbers to a PDF</h2>
+                    <p className="mt-3 leading-relaxed">
+                        This tool opens one PDF and draws a number on each page you choose. A live preview of page 1 helps you check position, size and color before you create the file.
+                    </p>
+                    <ol className="mt-4 list-decimal space-y-2 pl-6 leading-relaxed">
+                        <li>Select one PDF from your device.</li>
+                        <li>Choose a position, number style and text format.</li>
+                        <li>Set the start number, and optionally enter pages to number or skip the cover.</li>
+                        <li>Adjust font, size, margin and color while watching the preview.</li>
+                        <li>Name the file, click Add Page Numbers and check the download.</li>
+                    </ol>
 
-            <ProcessingModal
-                status={status}
-                progress={progress}
-                title="Adding page numbers"
-                message={message}
-                blob={result}
-                filename={`${safeName}.pdf`}
-                errorMessage={modalError}
-                onCancel={handleCancel}
-                onClose={closeModal}
-                onReset={resetAll}
-            />
+                    <h2 className="mt-10 text-2xl font-bold text-gray-900">Options and Defaults</h2>
+                    <div className="mt-4 overflow-x-auto">
+                        <table className="w-full border-collapse text-sm">
+                            <thead>
+                                <tr>
+                                    <th className={th}>Option</th>
+                                    <th className={th}>Choices</th>
+                                    <th className={th}>Default</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td className={td}>Position</td>
+                                    <td className={td}>Top left, top center, top right, bottom left, bottom center, bottom right</td>
+                                    <td className={td}>Bottom center</td>
+                                </tr>
+                                <tr>
+                                    <td className={td}>Number style</td>
+                                    <td className={td}>1, i, I, a, A</td>
+                                    <td className={td}>1, 2, 3</td>
+                                </tr>
+                                <tr>
+                                    <td className={td}>Text format</td>
+                                    <td className={td}>1, Page 1, Page 1 of N, 1 / N, - 1 -, custom</td>
+                                    <td className={td}>Page 1 of N</td>
+                                </tr>
+                                <tr>
+                                    <td className={td}>Start number</td>
+                                    <td className={td}>Whole number from 1 upward</td>
+                                    <td className={td}>1</td>
+                                </tr>
+                                <tr>
+                                    <td className={td}>Pages to number</td>
+                                    <td className={td}>Ranges such as 2-10, 12</td>
+                                    <td className={td}>Blank, meaning all</td>
+                                </tr>
+                                <tr>
+                                    <td className={td}>Font</td>
+                                    <td className={td}>Helvetica, Helvetica Bold, Times Roman, Times Bold, Courier</td>
+                                    <td className={td}>Helvetica</td>
+                                </tr>
+                                <tr>
+                                    <td className={td}>Size</td>
+                                    <td className={td}>6 to 72 pt</td>
+                                    <td className={td}>12</td>
+                                </tr>
+                                <tr>
+                                    <td className={td}>Margin</td>
+                                    <td className={td}>5 to 150 pt</td>
+                                    <td className={td}>30</td>
+                                </tr>
+                                <tr>
+                                    <td className={td}>Color</td>
+                                    <td className={td}>Any color picker value</td>
+                                    <td className={td}>#444444</td>
+                                </tr>
+                                <tr>
+                                    <td className={td}>Output name</td>
+                                    <td className={td}>Any text</td>
+                                    <td className={td}>numbered</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
 
-            <ToolSeoContent
-                id="page-numbers"
-                steps={[
-                    'Click the upload area or drag and drop the PDF file you want to number.',
-                    'Choose the page number position: top left, top center, top right, bottom left, bottom center or bottom right.',
-                    'Select a number style such as 1, i, I, a or A, and choose a format such as Page 1 of N.',
-                    'Set the starting number, choose the pages to number, and optionally skip the cover page.',
-                    'Check the live preview, then click Add Page Numbers and download your numbered PDF.',
-                ]}
-            />
-        </main>
+                    <h2 className="mt-10 text-2xl font-bold text-gray-900">How the Counting Works</h2>
+                    <p className="mt-3 leading-relaxed">
+                        Numbering follows the pages that are numbered, not their position in the file. If you enter 5-10, page 5 receives the start number. The N in a format such as Page 1 of N is the last number of that sequence. A 10-page file with the first page skipped therefore shows Page 1 of 9 on page 2 and Page 9 of 9 on page 10. With a start number of 5 and all 10 pages numbered, the last label reads Page 14 of 14.
+                    </p>
+                    <p className="mt-3 leading-relaxed">
+                        Custom text accepts the placeholders {"{n}"} and {"{total}"}. If the custom box is empty, only the number is printed. Characters outside basic Latin ranges are removed from labels, because the tool uses built-in PDF fonts.
+                    </p>
+                    <p className="mt-3 leading-relaxed">
+                        The mirror option swaps left and right positions on even-numbered pages, such as 2, 4 and 6. This suits double-sided printing. Center positions are unchanged.
+                    </p>
+
+                    <h2 className="mt-10 text-2xl font-bold text-gray-900">Practical Tips</h2>
+                    <ul className="mt-3 list-disc space-y-2 pl-6 leading-relaxed">
+                        <li>Pick a color that contrasts with the page, since numbers are drawn on top of existing content.</li>
+                        <li>Increase the margin if a number collides with a footer or a scanned border.</li>
+                        <li>Pages that carry a rotation setting may place numbers differently than expected, so open the result and check.</li>
+                    </ul>
+
+                    <h2 className="mt-10 text-2xl font-bold text-gray-900">Troubleshooting Messages</h2>
+                    <div className="mt-4 overflow-x-auto">
+                        <table className="w-full border-collapse text-sm">
+                            <thead>
+                                <tr>
+                                    <th className={th}>Message on screen</th>
+                                    <th className={th}>What to try</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td className={td}>This PDF could not be read. It may be corrupted or password protected.</td>
+                                    <td className={td}>Try another copy of the file</td>
+                                </tr>
+                                <tr>
+                                    <td className={td}>Use pages from 1 to N, e.g. 1-3, 5.</td>
+                                    <td className={td}>Fix the range so every number is inside the page count</td>
+                                </tr>
+                                <tr>
+                                    <td className={td}>Failed to add page numbers. Please try again.</td>
+                                    <td className={td}>Try again, or use a re-saved copy of the PDF</td>
+                                </tr>
+                                <tr>
+                                    <td className={td}>Loading preview&hellip;</td>
+                                    <td className={td}>Numbering can still run, but check the result afterwards</td>
+                                </tr>
+                                <tr>
+                                    <td className={td}>0 of N pages will be numbered</td>
+                                    <td className={td}>Enter a page range that includes at least one page</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <h2 className="mt-10 text-2xl font-bold text-gray-900">Frequently Asked Questions</h2>
+                    <div className="mt-4 space-y-5">
+                        {FAQS.map((faq) => (
+                            <div key={faq.question}>
+                                <h3 className="text-lg font-semibold text-gray-900">{faq.question}</h3>
+                                <p className="mt-1 leading-relaxed">{faq.answer}</p>
+                            </div>
+                        ))}
+                    </div>
+
+                    <h2 className="mt-10 text-2xl font-bold text-gray-900">Explore Related PDF and Image Tools</h2>
+                    <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                        {RELATED.map((tool) => (
+                            <Link
+                                key={tool.href}
+                                href={tool.href}
+                                className="rounded-xl border border-gray-200 p-4 transition hover:border-pink-600 hover:bg-pink-50"
+                            >
+                                <span className="block font-semibold text-gray-900">{tool.name}</span>
+                                <span className="mt-1 block text-sm text-gray-800">{tool.desc}</span>
+                            </Link>
+                        ))}
+                    </div>
+                </article>
+            </AddPageNumbersClient>
+        </>
     );
 }

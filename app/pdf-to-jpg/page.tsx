@@ -1,477 +1,258 @@
-"use client";
+import type { Metadata } from "next";
+import Link from "next/link";
+import PdfToJpgClient from "./PdfToJpgClient";
 
-import { useEffect, useMemo, useRef, useState } from "react";
-import { PDFDocument } from "pdf-lib";
-import { AlertCircle, Check, FileText, Image as ImageIcon, ShieldCheck } from "lucide-react";
-import FileDropzone from "@/components/pdf/FileDropzone";
-import ProcessButton from "@/components/pdf/ProcessButton";
-import ProcessingModal, { ProcessStatus } from "@/components/pdf/ProcessingModal";
-import { formatBytes, parsePageRange, renderPdfThumbnails } from "@/lib/pdf-utils";
-import ToolSeoContent from "@/components/ToolSeoContent";
+const SITE = "https://mypdf.site";
+const SLUG = "pdf-to-jpg";
+const PAGE_URL = `${SITE}/${SLUG}`;
+const TITLE = "PDF to JPG, PNG or WebP Converter Online | MyPDF.site"; // 53 chars
+const DESCRIPTION =
+    "Convert PDF pages to JPG, PNG or WebP in your browser. Pick pages and DPI, preview the pixel size, and download one image or a ZIP. Nothing is uploaded."; // 152 chars
 
-type Format = "jpg" | "png" | "webp";
-
-const FORMATS: Record<Format, { label: string; mime: string; ext: string; note: string }> = {
-    jpg: { label: "JPG", mime: "image/jpeg", ext: "jpg", note: "Smaller files; lossy compression. Good for photos and general sharing." },
-    png: { label: "PNG (lossless)", mime: "image/png", ext: "png", note: "Lossless and sharp for text or graphics, but files can be large." },
-    webp: { label: "WebP", mime: "image/webp", ext: "webp", note: "Small files in supported apps; check compatibility before sharing." },
+export const metadata: Metadata = {
+    title: { absolute: TITLE },
+    description: DESCRIPTION,
+    alternates: { canonical: PAGE_URL },
+    openGraph: {
+        title: TITLE,
+        description: DESCRIPTION,
+        url: PAGE_URL,
+        siteName: "MyPDF",
+        type: "website",
+        locale: "en_US",
+    },
+    twitter: {
+        card: "summary",
+        title: TITLE,
+        description: DESCRIPTION,
+    },
 };
-const DPI_OPTIONS = [72, 100, 150, 200, 300];
-const MAX_PIXELS = 25_000_000;
 
-const tick = () => new Promise<void>((resolve) => setTimeout(resolve, 20));
+const faqs = [
+    {
+        q: "Is my PDF uploaded to a server?",
+        a: "No. The PDF is opened and each page is drawn in your browser, and the file is not sent to our server for this conversion. Very large pages or high DPI settings can use a lot of browser memory, so lower the DPI or convert fewer pages if the conversion fails.",
+    },
+    {
+        q: "Which format should I choose: JPG, PNG or WebP?",
+        a: "JPG gives smaller files and suits photos and scans. PNG is lossless, so text and line art stay sharp, but the files are larger. WebP is small, but not every app can open it, and a browser that cannot export WebP will show an error, in which case choose JPG or PNG.",
+    },
+    {
+        q: "What DPI should I use?",
+        a: "The default 150 DPI is fine for screens and email. Use 300 DPI for printing or small text, and 72 DPI for quick previews. A higher DPI gives more pixels and larger files. Each page is limited to 25 million pixels, so very large pages come out smaller than the DPI you chose, and the tool tells you when that happens.",
+    },
+    {
+        q: "Do I get one image or a ZIP file?",
+        a: "One selected page downloads as a single image. Two or more pages download as one ZIP named with your prefix and “-images”. Inside, each file is named with the prefix and the page number, such as pages-page-03.jpg, padded so they sort correctly.",
+    },
+    {
+        q: "Can I convert a password-protected PDF?",
+        a: "No. This tool cannot decrypt protected PDFs and will say the file could not be opened. Remove the password in the program that created the PDF, save a copy, and upload that copy.",
+    },
+    {
+        q: "Will the images have a transparent background?",
+        a: "No. Every page is drawn on a white background before it is saved, so transparent areas of the PDF become white, even in PNG files. If you need transparency, use the original artwork instead.",
+    },
+];
 
-function selectedToRange(selected: boolean[]): string {
-    if (selected.length > 0 && selected.every(Boolean)) return "";
-    const parts: string[] = [];
-    let i = 0;
-    while (i < selected.length) {
-        if (!selected[i]) { i++; continue; }
-        let j = i;
-        while (j + 1 < selected.length && selected[j + 1]) j++;
-        parts.push(i === j ? `${i + 1}` : `${i + 1}-${j + 1}`);
-        i = j + 1;
-    }
-    return parts.join(", ");
-}
+const related = [
+    { href: "/jpg-to-pdf", name: "JPG to PDF", desc: "Turn images back into a PDF." },
+    { href: "/pdf-converter", name: "PDF Converter", desc: "Convert between PDF and other formats." },
+    { href: "/pdf-to-word", name: "PDF to Word", desc: "Get an editable document from a PDF." },
+    { href: "/split-pdf", name: "Split PDF", desc: "Extract the pages you need first." },
+    { href: "/merge-pdf", name: "Merge PDF", desc: "Combine several PDFs into one file." },
+    { href: "/compress-pdf", name: "Compress PDF", desc: "Make a large PDF smaller." },
+    { href: "/rotate-pdf", name: "Rotate PDF", desc: "Fix sideways pages before converting." },
+    { href: "/image-sheet", name: "Image Sheet", desc: "Print several copies of an image on one page." },
+];
 
-function canvasToBlob(canvas: HTMLCanvasElement, type: string, quality?: number): Promise<Blob> {
-    return new Promise((resolve, reject) => {
-        canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("Image export failed or this format is unsupported."))), type, quality);
-    });
-}
+const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+        {
+            "@type": "WebApplication",
+            "@id": `${PAGE_URL}#webapp`,
+            name: "PDF to JPG Converter",
+            url: PAGE_URL,
+            description: DESCRIPTION,
+            applicationCategory: "UtilitiesApplication",
+            operatingSystem: "Any (web browser)",
+            browserRequirements: "Requires JavaScript",
+            inLanguage: "en",
+            isAccessibleForFree: true,
+            offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+            featureList: [
+                "Convert selected PDF pages to JPG, PNG or WebP",
+                "Choose 72, 100, 150, 200 or 300 DPI with a pixel size estimate",
+                "Pick pages with thumbnails or a range such as 1-3, 5",
+                "Download one image or a ZIP of several pages",
+                "Converts in your browser without uploading the PDF",
+            ],
+            breadcrumb: { "@id": `${PAGE_URL}#breadcrumb` },
+        },
+        {
+            "@type": "FAQPage",
+            "@id": `${PAGE_URL}#faq`,
+            mainEntity: faqs.map((f) => ({
+                "@type": "Question",
+                name: f.q,
+                acceptedAnswer: { "@type": "Answer", text: f.a },
+            })),
+        },
+        {
+            "@type": "BreadcrumbList",
+            "@id": `${PAGE_URL}#breadcrumb`,
+            itemListElement: [
+                { "@type": "ListItem", position: 1, name: "Home", item: `${SITE}/` },
+                { "@type": "ListItem", position: 2, name: "PDF to JPG", item: PAGE_URL },
+            ],
+        },
+    ],
+};
 
-function safeBaseName(value: string): string {
-    return value.trim().replace(/\.(pdf|zip|jpe?g|png|webp)$/i, "").replace(/[\\/:*?"<>|]/g, "_") || "pages";
-}
+const thCls = "border-b border-gray-200 bg-gray-50 px-3 py-2 text-left font-semibold text-gray-900";
+const tdCls = "border-b border-gray-100 px-3 py-2 align-top text-gray-800";
 
-export default function PdfToJpgPage() {
-    const [file, setFile] = useState<File | null>(null);
-    const [pageCount, setPageCount] = useState(0);
-    const [pageSize, setPageSize] = useState<{ w: number; h: number } | null>(null);
-    const [thumbs, setThumbs] = useState<Record<number, string>>({});
-    const [selected, setSelected] = useState<boolean[]>([]);
-    const [range, setRange] = useState("");
-    const [loadError, setLoadError] = useState<string | null>(null);
-
-    const [format, setFormat] = useState<Format>("jpg");
-    const [dpi, setDpi] = useState(150);
-    const [quality, setQuality] = useState(90);
-    const [outName, setOutName] = useState("pages");
-
-    const [status, setStatus] = useState<ProcessStatus>("idle");
-    const [progress, setProgress] = useState(0);
-    const [message, setMessage] = useState("");
-    const [result, setResult] = useState<Blob | null>(null);
-    const [resultName, setResultName] = useState("pages.zip");
-    const [modalError, setModalError] = useState<string | null>(null);
-    const [resultInfo, setResultInfo] = useState<{ files: number; size: number } | null>(null);
-
-    const cancelRef = useRef(false);
-    const mounted = useRef(false);
-    const loadToken = useRef(0);
-    const previewUrls = useRef<Set<string>>(new Set());
-
-    useEffect(() => {
-        mounted.current = true;
-        const urls = previewUrls.current;
-        return () => {
-            mounted.current = false;
-            loadToken.current++;
-            urls.forEach((url) => URL.revokeObjectURL(url));
-            urls.clear();
-        };
-    }, []);
-
-    const loadFile = async (files: File[]) => {
-        const picked = files[0];
-        if (!picked) return;
-        if (picked.type !== "application/pdf" && !/\.pdf$/i.test(picked.name)) {
-            setLoadError("Choose a PDF file (.pdf). Other file types are not supported.");
-            return;
-        }
-        const token = ++loadToken.current;
-        setLoadError(null);
-        setThumbs({});
-        setResult(null);
-        setResultInfo(null);
-        try {
-            const doc = await PDFDocument.load(await picked.arrayBuffer());
-            if (!mounted.current || token !== loadToken.current) return;
-            const count = doc.getPageCount();
-            if (count < 1) throw new Error("The PDF has no pages.");
-            const { width, height } = doc.getPage(0).getSize();
-            setFile(picked);
-            setPageCount(count);
-            setPageSize({ w: width, h: height });
-            setSelected(Array(count).fill(true));
-            setRange("");
-            setOutName(safeBaseName(picked.name));
-            renderPdfThumbnails(
-                picked,
-                (index, url) => {
-                    if (!mounted.current || token !== loadToken.current) { URL.revokeObjectURL(url); return; }
-                    previewUrls.current.add(url);
-                    setThumbs((previous) => ({ ...previous, [index]: url }));
-                },
-                () => !mounted.current || token !== loadToken.current,
-                130
-            ).catch(() => {
-                if (mounted.current && token === loadToken.current) setLoadError("Page previews could not be generated. You can still convert the selected pages.");
-            });
-        } catch (error) {
-            console.error("PDF load failed:", error);
-            if (mounted.current && token === loadToken.current) {
-                setFile(null);
-                setLoadError("This PDF could not be opened. It may be damaged or password-protected. This tool cannot decrypt protected PDFs.");
-            }
-        }
-    };
-
-    const rangeInvalid = range.trim() !== "" && parsePageRange(range, pageCount) === null;
-
-    const onRangeChange = (value: string) => {
-        setRange(value);
-        if (!value.trim()) return;
-        const parsed = parsePageRange(value, pageCount);
-        if (parsed) {
-            const next = Array(pageCount).fill(false);
-            parsed.forEach((index) => { next[index] = true; });
-            setSelected(next);
-        }
-    };
-
-    const togglePage = (index: number) => {
-        const next = [...selected];
-        next[index] = !next[index];
-        setSelected(next);
-        setRange(selectedToRange(next));
-    };
-
-    const setAll = (value: boolean) => {
-        setSelected(Array(pageCount).fill(value));
-        setRange("");
-    };
-
-    const selectedIdx = useMemo(
-        () => selected.map((value, index) => (value ? index : -1)).filter((index) => index >= 0),
-        [selected]
-    );
-
-    const outputDims = useMemo(() => {
-        if (!pageSize) return null;
-        let scale = dpi / 72;
-        const pixels = pageSize.w * scale * pageSize.h * scale;
-        let limited = false;
-        if (pixels > MAX_PIXELS) {
-            scale *= Math.sqrt(MAX_PIXELS / pixels);
-            limited = true;
-        }
-        return { w: Math.round(pageSize.w * scale), h: Math.round(pageSize.h * scale), limited };
-    }, [pageSize, dpi]);
-
-    const canRun = Boolean(file) && selectedIdx.length > 0 && !rangeInvalid && status !== "processing";
-
-    const handleConvert = async () => {
-        if (!file || !canRun) return;
-        cancelRef.current = false;
-        setResult(null);
-        setResultInfo(null);
-        setModalError(null);
-        setProgress(0);
-        setMessage("Opening the PDF...");
-        setStatus("processing");
-        await tick();
-
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        let loadingTask: any = null;
-        try {
-            const pdfjs = await import("pdfjs-dist");
-            pdfjs.GlobalWorkerOptions.workerSrc = new URL("pdfjs-dist/build/pdf.worker.min.mjs", import.meta.url).toString();
-            const data = new Uint8Array(await file.arrayBuffer());
-            loadingTask = pdfjs.getDocument({ data });
-            const doc = await loadingTask.promise;
-
-            const fmt = FORMATS[format];
-            const imageQuality = format === "png" ? undefined : quality / 100;
-            const base = safeBaseName(outName);
-            const pad = String(pageCount).length;
-            const total = selectedIdx.length;
-            const rendered: { name: string; blob: Blob }[] = [];
-
-            for (let k = 0; k < total; k++) {
-                if (cancelRef.current) return;
-                const pageNo = selectedIdx[k] + 1;
-                setMessage(`Rendering page ${pageNo} (${k + 1} of ${total})`);
-                await tick();
-
-                const page = await doc.getPage(pageNo);
-                const baseViewport = page.getViewport({ scale: 1 });
-                let scale = dpi / 72;
-                const pixels = baseViewport.width * scale * baseViewport.height * scale;
-                if (pixels > MAX_PIXELS) scale *= Math.sqrt(MAX_PIXELS / pixels);
-                const viewport = page.getViewport({ scale });
-
-                const canvas = document.createElement("canvas");
-                canvas.width = Math.floor(viewport.width);
-                canvas.height = Math.floor(viewport.height);
-                const context = canvas.getContext("2d");
-                if (!context) throw new Error("Canvas is not supported in this browser.");
-                context.fillStyle = "#ffffff";
-                context.fillRect(0, 0, canvas.width, canvas.height);
-
-                // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                await page.render({ canvasContext: context, viewport, canvas } as any).promise;
-                const blob = await canvasToBlob(canvas, fmt.mime, imageQuality);
-                canvas.width = 0;
-                canvas.height = 0;
-                if (format === "webp" && blob.type !== "image/webp") throw new Error("This browser cannot export WebP images.");
-
-                rendered.push({ name: `${base}-page-${String(pageNo).padStart(pad, "0")}.${fmt.ext}`, blob });
-                setProgress(((k + 1) / total) * (total > 1 ? 85 : 95));
-            }
-
-            if (cancelRef.current) return;
-
-            let finalBlob: Blob;
-            let finalName: string;
-            if (rendered.length === 1) {
-                finalBlob = rendered[0].blob;
-                finalName = rendered[0].name;
-            } else {
-                setMessage("Packaging images into a ZIP file...");
-                await tick();
-                const JSZip = (await import("jszip")).default;
-                const zip = new JSZip();
-                rendered.forEach((item) => zip.file(item.name, item.blob));
-                finalBlob = await zip.generateAsync({ type: "blob", compression: "STORE" }, (meta) => {
-                    if (!cancelRef.current) setProgress(85 + (meta.percent / 100) * 14);
-                });
-                finalName = `${base}-images.zip`;
-            }
-
-            if (cancelRef.current) return;
-            setResult(finalBlob);
-            setResultName(finalName);
-            setResultInfo({ files: rendered.length, size: finalBlob.size });
-            setProgress(100);
-            setMessage("Your images are ready.");
-            await new Promise((resolve) => setTimeout(resolve, 350));
-            if (mounted.current && !cancelRef.current) setStatus("done");
-        } catch (error) {
-            console.error("PDF to image conversion failed:", error);
-            setModalError(
-                error instanceof Error && /WebP/.test(error.message)
-                    ? "This browser could not create WebP images. Choose JPG or PNG instead."
-                    : "Conversion failed. The PDF may be damaged or password-protected, or the browser may not have enough memory. Try a lower DPI or fewer pages."
-            );
-            setStatus("error");
-        } finally {
-            if (loadingTask) {
-                try { await loadingTask.destroy(); } catch { /* cleanup is best effort */ }
-            }
-        }
-    };
-
-    const handleCancel = () => {
-        cancelRef.current = true;
-        setStatus("idle");
-        setProgress(0);
-    };
-
-    const closeModal = () => {
-        setStatus("idle");
-        setModalError(null);
-    };
-
-    const resetAll = () => {
-        cancelRef.current = true;
-        loadToken.current++;
-        previewUrls.current.forEach((url) => URL.revokeObjectURL(url));
-        previewUrls.current.clear();
-        setFile(null);
-        setThumbs({});
-        setSelected([]);
-        setPageCount(0);
-        setPageSize(null);
-        setRange("");
-        setResult(null);
-        setResultInfo(null);
-        setStatus("idle");
-        setProgress(0);
-        setMessage("");
-        setModalError(null);
-        setLoadError(null);
-        setOutName("pages");
-    };
-
-    const selectCls = "w-full px-3 py-2 text-sm border border-gray-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-amber-600";
-    const labelCls = "block text-xs font-semibold text-gray-700 mb-1";
-
+export default function Page() {
     return (
-        <main className="min-h-screen bg-gray-50 py-10 px-4 sm:px-6 lg:px-8">
-            <div className="max-w-5xl mx-auto bg-white rounded-2xl shadow-sm border border-gray-100 p-6 sm:p-10">
-                <header className="text-center mb-8">
-                    <div className="inline-flex items-center justify-center w-16 h-16 bg-amber-50 text-amber-700 rounded-2xl mb-4">
-                        <ImageIcon className="w-8 h-8" aria-hidden="true" />
-                    </div>
-                    <h1 className="text-3xl sm:text-4xl font-extrabold text-gray-900">Convert PDF Pages to JPG, PNG or WebP</h1>
-                    <p className="text-gray-700 mt-3 max-w-3xl mx-auto leading-relaxed">
-                        Select pages from a PDF and save them as JPG, PNG or WebP images. Choose the format and resolution,
-                        check the estimated pixel size, and download one image or a ZIP. The conversion runs in your browser;
-                        this tool does not upload the PDF to our server.
-                    </p>
-                </header>
+        <>
+            <script
+                type="application/ld+json"
+                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
+            />
 
-                {!file ? (
-                    <div>
-                        <FileDropzone onFiles={loadFile} multiple={false} label="Choose one PDF file" />
-                        <p className="mt-3 text-center text-sm text-gray-600">After the PDF opens, choose pages, image format and DPI.</p>
-                    </div>
-                ) : (
-                    <div className="space-y-6">
-                        <div className="flex flex-wrap items-center justify-between gap-3 p-4 bg-amber-50 rounded-xl border border-amber-100">
-                            <div className="flex items-center gap-3 min-w-0">
-                                <FileText className="w-6 h-6 text-amber-700 shrink-0" aria-hidden="true" />
-                                <div className="min-w-0">
-                                    <p className="font-semibold text-gray-900 truncate">{file.name}</p>
-                                    <p className="text-xs text-amber-900">{pageCount} {pageCount === 1 ? "page" : "pages"} · {formatBytes(file.size)}</p>
-                                </div>
-                            </div>
-                            <button type="button" onClick={resetAll} className="text-sm text-red-700 hover:underline font-medium shrink-0">Choose another PDF</button>
-                        </div>
-
-                        <section aria-labelledby="image-settings-heading" className="p-4 rounded-2xl border border-gray-200 bg-gray-50">
-                            <h2 id="image-settings-heading" className="text-sm font-bold text-gray-900 mb-3">Image settings</h2>
-                            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
-                                <div>
-                                    <label htmlFor="image-format" className={labelCls}>Format</label>
-                                    <select id="image-format" value={format} onChange={(e) => setFormat(e.target.value as Format)} className={selectCls}>
-                                        {Object.entries(FORMATS).map(([key, value]) => <option key={key} value={key}>{value.label}</option>)}
-                                    </select>
-                                </div>
-                                <div>
-                                    <label htmlFor="image-dpi" className={labelCls}>Resolution (DPI)</label>
-                                    <select id="image-dpi" value={dpi} onChange={(e) => setDpi(Number.parseInt(e.target.value, 10))} className={selectCls}>
-                                        {DPI_OPTIONS.map((value) => <option key={value} value={value}>{value} DPI</option>)}
-                                    </select>
-                                </div>
-                                <div>
-                                    <label htmlFor="image-quality" className={labelCls}>Quality: {format === "png" ? "lossless" : `${quality}%`}</label>
-                                    <input id="image-quality" type="range" min={30} max={100} value={quality} disabled={format === "png"} onChange={(e) => setQuality(Number.parseInt(e.target.value, 10))} className="w-full accent-amber-700 disabled:opacity-40" />
-                                </div>
-                                <div>
-                                    <label htmlFor="image-prefix" className={labelCls}>File name prefix</label>
-                                    <input id="image-prefix" value={outName} onChange={(e) => setOutName(e.target.value)} className={selectCls} />
-                                </div>
-                            </div>
-                            <p className="mt-3 text-xs text-gray-700">{FORMATS[format].note}</p>
-                            {outputDims && (
-                                <p className="mt-2 text-xs text-gray-700">
-                                    Estimated size for the first page: about {outputDims.w} × {outputDims.h} px
-                                    {outputDims.limited && " (reduced to stay within browser memory limits)"}. Other pages may have different dimensions. Higher DPI can create larger files and may fail on low-memory devices.
-                                </p>
-                            )}
-                        </section>
-
-                        <section aria-labelledby="page-selection-heading" className="p-4 rounded-2xl border border-gray-200 bg-gray-50">
-                            <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
-                                <h2 id="page-selection-heading" className="text-sm font-bold text-gray-900">Pages ({selectedIdx.length} of {pageCount} selected)</h2>
-                                <div className="flex flex-wrap items-center gap-2">
-                                    <label htmlFor="page-range" className="sr-only">Pages to convert</label>
-                                    <input
-                                        id="page-range"
-                                        value={range}
-                                        onChange={(e) => onRangeChange(e.target.value)}
-                                        placeholder="All pages (e.g. 1-3, 5)"
-                                        aria-invalid={rangeInvalid}
-                                        className={`w-full sm:w-56 px-3 py-2 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-600 ${rangeInvalid ? "border-red-600" : "border-gray-300"}`}
-                                    />
-                                    <button type="button" onClick={() => setAll(true)} className="px-3 py-2 text-xs border rounded-lg bg-white hover:bg-gray-100">Select all</button>
-                                    <button type="button" onClick={() => setAll(false)} className="px-3 py-2 text-xs border rounded-lg bg-white hover:bg-gray-100">Select none</button>
-                                </div>
-                            </div>
-                            {rangeInvalid && <p className="mb-3 text-sm text-red-800" role="alert">Enter valid pages from 1 to {pageCount}, such as 1-3, 5.</p>}
-                            <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-3 max-h-96 overflow-y-auto">
-                                {selected.map((on, i) => (
-                                    <button
-                                        type="button"
-                                        key={i}
-                                        onClick={() => togglePage(i)}
-                                        aria-pressed={on}
-                                        aria-label={`${on ? "Deselect" : "Select"} page ${i + 1}`}
-                                        className={`relative rounded-lg border-2 overflow-hidden bg-white aspect-[3/4] flex items-center justify-center ${on ? "border-amber-600" : "border-gray-200 opacity-60"}`}
-                                    >
-                                        {thumbs[i] ? (
-                                            // eslint-disable-next-line @next/next/no-img-element
-                                            <img src={thumbs[i]} alt={`Preview of page ${i + 1}`} className="w-full h-full object-contain" draggable={false} />
-                                        ) : (
-                                            <span className="px-2 text-center text-xs text-gray-600">Preview unavailable</span>
-                                        )}
-                                        <span className="absolute bottom-1 left-1 text-[10px] bg-black/75 text-white px-1.5 rounded">Page {i + 1}</span>
-                                        {on && <span className="absolute top-1 right-1 bg-amber-700 text-white rounded-full p-0.5"><Check className="w-3 h-3" /></span>}
-                                    </button>
-                                ))}
-                            </div>
-                        </section>
-
-                        <ProcessButton
-                            onClick={handleConvert}
-                            loading={status === "processing"}
-                            disabled={!canRun}
-                            label={selectedIdx.length === 1 ? "Convert 1 page to image" : `Convert ${selectedIdx.length} pages to images (ZIP)`}
-                            loadingLabel="Creating images..."
-                        />
-                    </div>
-                )}
-
-                {loadError && (
-                    <div className="mt-6 flex items-start gap-2 p-4 bg-red-50 border border-red-200 text-red-900 rounded-xl text-sm" role="alert">
-                        <AlertCircle className="w-5 h-5 shrink-0" /> <span>{loadError}</span>
-                    </div>
-                )}
-
-                {resultInfo && status === "done" && (
-                    <section className="mt-6 rounded-xl border border-green-200 bg-green-50 p-4" aria-live="polite">
-                        <h2 className="font-semibold text-green-950">Your download is ready</h2>
-                        <p className="mt-1 text-sm text-green-900">Created {resultInfo.files} {resultInfo.files === 1 ? "image" : "images"}. Download size: {formatBytes(resultInfo.size)}.</p>
-                        <p className="mt-1 text-xs text-green-900">Open the images to check readability, cropping and file size before sharing them.</p>
-                    </section>
-                )}
-
-                <aside className="mt-6 rounded-xl border border-green-100 bg-green-50 p-4 text-sm leading-relaxed text-green-950">
-                    <div className="flex items-start gap-2">
-                        <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
-                        <p>
-                            <strong>Privacy and limitations:</strong> the PDF is processed in your browser and is not uploaded to our server for this conversion. Password-protected or damaged PDFs may fail, and very large pages or high DPI settings may exceed browser memory. Keep your original PDF.
-                        </p>
-                    </div>
-                </aside>
+            <div className="bg-gray-50 px-4 pt-6 sm:px-6 lg:px-8">
+                <nav aria-label="Breadcrumb" className="mx-auto max-w-5xl text-sm text-gray-700">
+                    <ol className="flex items-center gap-2">
+                        <li>
+                            <Link href="/" className="font-medium text-amber-800 hover:underline">Home</Link>
+                        </li>
+                        <li aria-hidden="true">/</li>
+                        <li aria-current="page" className="font-semibold text-gray-900">PDF to JPG</li>
+                    </ol>
+                </nav>
             </div>
 
-            <ProcessingModal
-                status={status}
-                progress={progress}
-                title="Converting PDF pages to images"
-                message={message}
-                blob={result}
-                filename={resultName}
-                errorMessage={modalError}
-                onCancel={handleCancel}
-                onClose={closeModal}
-                onReset={resetAll}
-            />
+            <PdfToJpgClient>
+                <article className="mx-auto mt-6 max-w-5xl rounded-2xl border border-gray-100 bg-white p-6 text-gray-800 shadow-sm sm:p-10">
+                    <h2 className="text-2xl font-bold text-gray-900">How to convert PDF pages to images</h2>
+                    <p className="mt-3 leading-relaxed">
+                        This tool turns the pages of a PDF into JPG, PNG or WebP pictures. It is useful when you need a page for a slide,
+                        a website, a chat message, a form that only accepts images, or a quick preview. You pick the pages, the format and the
+                        resolution, and the conversion happens in your browser.
+                    </p>
+                    <ol className="mt-4 list-decimal space-y-1 pl-6 leading-relaxed">
+                        <li>Choose one PDF. The page count and file size appear once it opens.</li>
+                        <li>Choose JPG, PNG or WebP, then the resolution in DPI.</li>
+                        <li>Select pages by clicking thumbnails or by typing a range such as 1-3, 5.</li>
+                        <li>Select Convert. One page downloads as an image, and several pages download as a ZIP.</li>
+                        <li>Open the result and check that text is readable before you share it.</li>
+                    </ol>
 
-            <ToolSeoContent
-                id="pdf-to-jpg"
-                steps={[
-                    "Choose one PDF from your device. The page count and file size appear after it opens.",
-                    "Choose JPG, PNG or WebP and select the resolution. Use a lower DPI if the browser runs out of memory.",
-                    "Select pages with thumbnails or enter a range such as 1-3, 5.",
-                    "Convert the selected pages. One page downloads as an image; several pages download as a ZIP.",
-                    "Open the downloaded image or ZIP and check the result before sharing it.",
-                ]}
-            />
-        </main>
+                    <h2 className="mt-8 text-2xl font-bold text-gray-900">Choosing the image format</h2>
+                    <div className="mt-3 overflow-x-auto">
+                        <table className="w-full min-w-[520px] border-collapse text-sm">
+                            <thead>
+                                <tr>
+                                    <th className={thCls}>Format</th>
+                                    <th className={thCls}>Best for</th>
+                                    <th className={thCls}>Quality slider</th>
+                                    <th className={thCls}>Notes</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td className={tdCls}>JPG</td><td className={tdCls}>Photos, scans, everyday sharing</td><td className={tdCls}>30% to 100%, starts at 90%</td><td className={tdCls}>Smaller files, lossy compression.</td></tr>
+                                <tr><td className={tdCls}>PNG</td><td className={tdCls}>Text, line art, screenshots</td><td className={tdCls}>Not used, always lossless</td><td className={tdCls}>Sharpest result, largest files.</td></tr>
+                                <tr><td className={tdCls}>WebP</td><td className={tdCls}>Small images for websites</td><td className={tdCls}>30% to 100%, starts at 90%</td><td className={tdCls}>Some apps cannot open it, and some browsers cannot create it.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <h2 className="mt-8 text-2xl font-bold text-gray-900">Resolution and pixel size</h2>
+                    <p className="mt-3 leading-relaxed">
+                        A PDF page has a physical size, so DPI decides how many pixels it becomes. The tool shows the estimated pixel size of
+                        the first page before you convert. The table shows an A4 page as an example, and the real numbers for your file may
+                        differ by a pixel or two.
+                    </p>
+                    <div className="mt-3 overflow-x-auto">
+                        <table className="w-full min-w-[480px] border-collapse text-sm">
+                            <thead>
+                                <tr>
+                                    <th className={thCls}>DPI</th>
+                                    <th className={thCls}>A4 page in pixels</th>
+                                    <th className={thCls}>Typical use</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td className={tdCls}>72</td><td className={tdCls}>595 × 842</td><td className={tdCls}>Quick previews and thumbnails</td></tr>
+                                <tr><td className={tdCls}>100</td><td className={tdCls}>827 × 1169</td><td className={tdCls}>Small web images</td></tr>
+                                <tr><td className={tdCls}>150</td><td className={tdCls}>1240 × 1754</td><td className={tdCls}>Default for screens and email</td></tr>
+                                <tr><td className={tdCls}>200</td><td className={tdCls}>1654 × 2339</td><td className={tdCls}>Sharper reading on large screens</td></tr>
+                                <tr><td className={tdCls}>300</td><td className={tdCls}>2480 × 3508</td><td className={tdCls}>Printing and fine text</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p className="mt-3 leading-relaxed">
+                        Each page is limited to 25 million pixels to protect browser memory. An A2 page at 300 DPI is over that limit, so the
+                        tool lowers the resolution for it and says so. Other pages in the same PDF can have different sizes from the first page.
+                    </p>
+
+                    <h2 className="mt-8 text-2xl font-bold text-gray-900">Selecting pages and naming files</h2>
+                    <p className="mt-3 leading-relaxed">
+                        The highlighted thumbnails are the pages that will be converted. Typing a valid range updates the thumbnails, and
+                        clicking a thumbnail rewrites the range. Use Select all to start again, or Select none and then pick only what you need.
+                        The file name prefix defaults to your PDF&rsquo;s name. Page numbers are padded to the width of the PDF&rsquo;s total
+                        page count, so a 12-page file produces names ending in 01 to 12.
+                    </p>
+
+                    <h2 className="mt-8 text-2xl font-bold text-gray-900">Troubleshooting</h2>
+                    <div className="mt-3 overflow-x-auto">
+                        <table className="w-full min-w-[520px] border-collapse text-sm">
+                            <thead>
+                                <tr>
+                                    <th className={thCls}>Message or problem</th>
+                                    <th className={thCls}>What to do</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td className={tdCls}>Choose a PDF file (.pdf)</td><td className={tdCls}>Only PDFs are accepted. To work with images, use <Link href="/jpg-to-pdf" className="font-semibold text-amber-800 underline">JPG to PDF</Link>.</td></tr>
+                                <tr><td className={tdCls}>This PDF could not be opened</td><td className={tdCls}>The file may be damaged or password-protected. Remove the password, save a fresh copy and try again.</td></tr>
+                                <tr><td className={tdCls}>Enter valid pages from 1 to N</td><td className={tdCls}>Use numbers within the page count, such as 1-3, 5. The Convert button stays off until the range is valid.</td></tr>
+                                <tr><td className={tdCls}>Convert button is greyed out</td><td className={tdCls}>No pages are selected, or the range has an error.</td></tr>
+                                <tr><td className={tdCls}>Page previews could not be generated</td><td className={tdCls}>You can still convert. Select pages with the range field instead.</td></tr>
+                                <tr><td className={tdCls}>Could not create WebP images</td><td className={tdCls}>Your browser cannot export WebP. Choose JPG or PNG.</td></tr>
+                                <tr><td className={tdCls}>Conversion failed</td><td className={tdCls}>Try a lower DPI or fewer pages at a time. All images are held in memory until the ZIP is built.</td></tr>
+                                <tr><td className={tdCls}>Text looks soft</td><td className={tdCls}>Raise the DPI, or choose PNG instead of a low-quality JPG.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <h2 className="mt-8 text-2xl font-bold text-gray-900">Frequently asked questions</h2>
+                    <div className="mt-3 space-y-4">
+                        {faqs.map((f) => (
+                            <div key={f.q}>
+                                <h3 className="font-semibold text-gray-900">{f.q}</h3>
+                                <p className="mt-1 leading-relaxed">{f.a}</p>
+                            </div>
+                        ))}
+                    </div>
+
+                    <h2 className="mt-8 text-2xl font-bold text-gray-900">Explore Related PDF and Image Tools</h2>
+                    <ul className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                        {related.map((t) => (
+                            <li key={t.href}>
+                                <Link
+                                    href={t.href}
+                                    className="block h-full rounded-xl border border-gray-200 p-3 hover:border-amber-600 hover:bg-amber-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-600"
+                                >
+                                    <span className="block font-semibold text-gray-900">{t.name}</span>
+                                    <span className="mt-1 block text-xs text-gray-700">{t.desc}</span>
+                                </Link>
+                            </li>
+                        ))}
+                    </ul>
+                </article>
+            </PdfToJpgClient>
+        </>
     );
 }

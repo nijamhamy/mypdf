@@ -1,539 +1,281 @@
-"use client";
+import type { Metadata } from "next";
+import Link from "next/link";
+import SplitPdfClient from "./SplitPdfClient";
 
-import { useEffect, useMemo, useRef, useState } from "react";
-import { PDFDocument } from "pdf-lib";
-import { AlertCircle, Check, FileText, Scissors, ShieldCheck } from "lucide-react";
-import FileDropzone from "@/components/pdf/FileDropzone";
-import ProcessButton from "@/components/pdf/ProcessButton";
-import ProcessingModal, { ProcessStatus } from "@/components/pdf/ProcessingModal";
-import {
-  formatBytes,
-  bytesToBlob,
-  parsePageRange,
-  renderPdfThumbnails,
-  uid,
-} from "@/lib/pdf-utils";
-import ToolSeoContent from "@/components/ToolSeoContent";
+const SITE = "https://mypdf.site";
+const SLUG = "split-pdf";
+const PAGE_URL = `${SITE}/${SLUG}`;
+// 59 characters including " | MyPDF.site"
+const TITLE = "Split PDF, Extract or Delete Pages Online Free | MyPDF.site";
+// 152 characters
+const DESCRIPTION =
+  "Split a PDF online for free: extract or delete pages, split by ranges or every N pages, then download a PDF or ZIP. Files are processed in your browser.";
 
-type Mode = "extract" | "delete" | "ranges" | "every";
+export const metadata: Metadata = {
+  title: { absolute: TITLE },
+  description: DESCRIPTION,
+  alternates: { canonical: PAGE_URL },
+  openGraph: {
+    title: TITLE,
+    description: DESCRIPTION,
+    url: PAGE_URL,
+    siteName: "MyPDF",
+    type: "website",
+    locale: "en_US",
+  },
+  twitter: {
+    card: "summary",
+    title: TITLE,
+    description: DESCRIPTION,
+  },
+};
 
-interface Part {
-  label: string;
-  indices: number[];
-}
-
-interface PreviewUrl {
-  url: string;
-  fileId: string;
-}
-
-const MODES: { key: Mode; title: string; desc: string }[] = [
-  { key: "extract", title: "Extract pages", desc: "Save chosen pages as one PDF" },
-  { key: "delete", title: "Delete pages", desc: "Remove chosen pages and keep the rest" },
-  { key: "ranges", title: "Split by ranges", desc: "Create one PDF for each range" },
-  { key: "every", title: "Split every N pages", desc: "Divide the PDF into equal page groups" },
+const FAQS = [
+  {
+    question: "Is my PDF uploaded to a server when I split it?",
+    answer:
+      "The page states that the selected PDF is processed in your browser and is not uploaded to our server for this operation.",
+  },
+  {
+    question: "What is the difference between Extract pages and Delete pages?",
+    answer:
+      "Both use the same thumbnails and page-number box. Extract copies the selected pages into a new PDF, while Delete removes them and keeps every other page. Delete refuses to run if all pages are selected.",
+  },
+  {
+    question: "How do I create several PDFs in one run?",
+    answer:
+      "Use Split by ranges or Split every N pages. Ranges mode makes one PDF per comma-separated range, such as 1-3, 4-6, 8. Every-N mode divides the whole document into equal groups, and the last group may be smaller. More than one output is packed into a ZIP.",
+  },
+  {
+    question: "Can I split a password-protected PDF?",
+    answer:
+      "No. The tool cannot decrypt protected documents, and a damaged or protected file produces a message saying it could not be opened. Load an unlocked copy instead.",
+  },
+  {
+    question: "How are the output files named?",
+    answer:
+      "The name box starts as the original name plus -split. One result is saved as that name with .pdf. Several results use -part- and a zero-padded number, for example -part-01 when there are 10 to 99 files, bundled in a ZIP with the same base name. Slashes, colons, question marks and similar characters become underscores.",
+  },
+  {
+    question: "Can page ranges overlap or be listed out of order?",
+    answer:
+      "The check rejects empty entries, numbers outside the page count, and reversed ranges such as 5-3. Overlaps like 1-5, 4-8 are not rejected, so a page may appear in more than one output. Outputs follow the order you typed, and unlisted pages are not exported.",
+  },
 ];
 
-const tick = () => new Promise<void>((resolve) => setTimeout(resolve, 20));
+const RELATED = [
+  { href: "/merge-pdf", name: "Merge PDF", desc: "Combine several PDF files into a single document." },
+  { href: "/rotate-pdf", name: "Rotate PDF", desc: "Turn pages that were scanned or saved sideways." },
+  { href: "/compress-pdf", name: "Compress PDF", desc: "Try to reduce the size of a heavy PDF." },
+  { href: "/edit-pdf", name: "Edit PDF", desc: "Make changes to a PDF directly in your browser." },
+  { href: "/page-numbers", name: "Add Page Numbers", desc: "Number the pages of a finished document." },
+  { href: "/pdf-to-jpg", name: "PDF to JPG", desc: "Turn PDF pages into JPG images." },
+  { href: "/jpg-to-pdf", name: "JPG to PDF", desc: "Put JPG images into a PDF file." },
+  { href: "/pdf-to-word", name: "PDF to Word", desc: "Convert a PDF into an editable Word file." },
+];
 
-function selectedToRange(selected: boolean[]): string {
-  if (selected.length > 0 && selected.every(Boolean)) return "";
-  const parts: string[] = [];
-  let index = 0;
-  while (index < selected.length) {
-    if (!selected[index]) {
-      index++;
-      continue;
-    }
-    let end = index;
-    while (end + 1 < selected.length && selected[end + 1]) end++;
-    parts.push(index === end ? `${index + 1}` : `${index + 1}-${end + 1}`);
-    index = end + 1;
-  }
-  return parts.join(", ");
-}
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": `${PAGE_URL}#webapp`,
+      name: "Split PDF - MyPDF",
+      url: PAGE_URL,
+      description: DESCRIPTION,
+      applicationCategory: "UtilitiesApplication",
+      operatingSystem: "Any",
+      browserRequirements: "Requires a modern web browser with JavaScript enabled",
+      inLanguage: "en",
+      isAccessibleForFree: true,
+      offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+      featureList: [
+        "Extract selected pages into a new PDF",
+        "Delete selected pages and keep the rest",
+        "Split by comma-separated page ranges",
+        "Split every N pages into equal groups",
+        "Preview the output plan and download a PDF or ZIP",
+      ],
+      breadcrumb: { "@id": `${PAGE_URL}#breadcrumb` },
+    },
+    {
+      "@type": "FAQPage",
+      "@id": `${PAGE_URL}#faq`,
+      mainEntity: FAQS.map((faq) => ({
+        "@type": "Question",
+        name: faq.question,
+        acceptedAnswer: { "@type": "Answer", text: faq.answer },
+      })),
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": `${PAGE_URL}#breadcrumb`,
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: `${SITE}/` },
+        { "@type": "ListItem", position: 2, name: "Split PDF", item: PAGE_URL },
+      ],
+    },
+  ],
+};
 
-function parseRangeGroups(text: string, total: number): number[][] | null {
-  const groups: number[][] = [];
-  for (const raw of text.split(",")) {
-    const part = raw.trim();
-    if (!part) return null;
-    const match = part.match(/^(\d+)(?:\s*-\s*(\d+))?$/);
-    if (!match) return null;
-    const first = Number.parseInt(match[1], 10);
-    const last = match[2] ? Number.parseInt(match[2], 10) : first;
-    if (first < 1 || last > total || first > last) return null;
-    const group: number[] = [];
-    for (let page = first; page <= last; page++) group.push(page - 1);
-    groups.push(group);
-  }
-  return groups.length ? groups : null;
-}
+const th = "border border-gray-300 bg-gray-100 px-3 py-2 text-left font-semibold text-gray-900";
+const td = "border border-gray-300 px-3 py-2 align-top text-gray-800";
 
-function describe(indices: number[]): string {
-  if (!indices.length) return "No pages";
-  const first = indices[0] + 1;
-  const last = indices[indices.length - 1] + 1;
-  const contiguous = indices.every((value, index) => index === 0 || value === indices[index - 1] + 1);
-  if (indices.length === 1) return `Page ${first}`;
-  return contiguous ? `Pages ${first}–${last}` : `${indices.length} selected pages`;
-}
-
-function makeSafeBaseName(name: string): string {
-  return name.trim().replace(/\.pdf$/i, "").replace(/[\\/:*?"<>|]/g, "_") || "split";
-}
-
-export default function SplitPDFPage() {
-  const [file, setFile] = useState<File | null>(null);
-  const [pageCount, setPageCount] = useState(0);
-  const [thumbs, setThumbs] = useState<Record<number, string>>({});
-  const [selected, setSelected] = useState<boolean[]>([]);
-  const [pageRange, setPageRange] = useState("");
-  const [loadError, setLoadError] = useState<string | null>(null);
-  const [mode, setMode] = useState<Mode>("extract");
-  const [rangesText, setRangesText] = useState("");
-  const [everyN, setEveryN] = useState(1);
-  const [outName, setOutName] = useState("split");
-  const [status, setStatus] = useState<ProcessStatus>("idle");
-  const [progress, setProgress] = useState(0);
-  const [message, setMessage] = useState("");
-  const [result, setResult] = useState<Blob | null>(null);
-  const [resultName, setResultName] = useState("split.pdf");
-  const [modalError, setModalError] = useState<string | null>(null);
-  const [resultInfo, setResultInfo] = useState<{ outputs: number; pages: number; bytes: number } | null>(null);
-  const cancelRef = useRef(false);
-  const mountedRef = useRef(false);
-  const loadTokenRef = useRef(0);
-  const previewUrlsRef = useRef<Set<string>>(new Set());
-
-  useEffect(() => {
-    mountedRef.current = true;
-    return () => {
-      mountedRef.current = false;
-      loadTokenRef.current++;
-      previewUrlsRef.current.forEach((url) => URL.revokeObjectURL(url));
-      previewUrlsRef.current.clear();
-    };
-  }, []);
-
-  const loadFile = async (files: File[]) => {
-    const picked = files[0];
-    if (!picked) return;
-    const isPdf = picked.type === "application/pdf" || /\.pdf$/i.test(picked.name);
-    if (!isPdf) {
-      setLoadError("Choose a PDF file (.pdf). Other file types are not supported.");
-      return;
-    }
-
-    const token = ++loadTokenRef.current;
-    setLoadError(null);
-    setThumbs({});
-    setSelected([]);
-    setPageRange("");
-    setRangesText("");
-    setResult(null);
-    setResultInfo(null);
-
-    try {
-      const doc = await PDFDocument.load(await picked.arrayBuffer());
-      if (!mountedRef.current || token !== loadTokenRef.current) return;
-      const count = doc.getPageCount();
-      if (count < 1) throw new Error("empty");
-      setFile(picked);
-      setPageCount(count);
-      setSelected(Array(count).fill(false));
-      setEveryN(1);
-      setOutName(`${makeSafeBaseName(picked.name)}-split`);
-
-      renderPdfThumbnails(
-        picked,
-        (index, url) => {
-          if (!mountedRef.current || token !== loadTokenRef.current) {
-            URL.revokeObjectURL(url);
-            return;
-          }
-          previewUrlsRef.current.add(url);
-          setThumbs((previous) => ({ ...previous, [index]: url }));
-        },
-        () => !mountedRef.current || token !== loadTokenRef.current,
-        130
-      ).catch(() => {
-        if (mountedRef.current && token === loadTokenRef.current) {
-          setLoadError("Page previews could not be created, but page-range splitting may still work.");
-        }
-      });
-    } catch (caught) {
-      console.error("PDF load failed:", caught);
-      if (mountedRef.current && token === loadTokenRef.current) {
-        setFile(null);
-        setPageCount(0);
-        setLoadError("This PDF could not be opened. It may be damaged or password-protected. This tool cannot decrypt protected PDFs.");
-      }
-    }
-  };
-
-  const pageRangeInvalid = pageRange.trim() !== "" && parsePageRange(pageRange, pageCount) === null;
-
-  const onPageRangeChange = (value: string) => {
-    setPageRange(value);
-    if (!value.trim()) {
-      setSelected(Array(pageCount).fill(false));
-      return;
-    }
-    const parsed = parsePageRange(value, pageCount);
-    if (parsed) {
-      const next = Array(pageCount).fill(false);
-      parsed.forEach((pageIndex) => { next[pageIndex] = true; });
-      setSelected(next);
-    }
-  };
-
-  const togglePage = (index: number) => {
-    const next = [...selected];
-    next[index] = !next[index];
-    setSelected(next);
-    setPageRange(selectedToRange(next));
-  };
-
-  const setAll = (value: boolean) => {
-    setSelected(Array(pageCount).fill(value));
-    setPageRange(value && pageCount ? `1-${pageCount}` : "");
-  };
-
-  const selectedIdx = useMemo(
-    () => selected.map((isSelected, index) => isSelected ? index : -1).filter((index) => index >= 0),
-    [selected]
-  );
-
-  const { parts, planError } = useMemo((): { parts: Part[]; planError: string | null } => {
-    if (!pageCount) return { parts: [], planError: null };
-
-    if (mode === "extract") {
-      if (pageRangeInvalid) return { parts: [], planError: `Enter valid page numbers from 1 to ${pageCount}, for example 1-3, 5.` };
-      if (!selectedIdx.length) return { parts: [], planError: null };
-      return { parts: [{ label: describe(selectedIdx), indices: selectedIdx }], planError: null };
-    }
-
-    if (mode === "delete") {
-      if (pageRangeInvalid) return { parts: [], planError: `Enter valid page numbers from 1 to ${pageCount}, for example 1-3, 5.` };
-      if (!selectedIdx.length) return { parts: [], planError: null };
-      if (selectedIdx.length >= pageCount) return { parts: [], planError: "You cannot delete every page. Keep at least one page." };
-      const keep = Array.from({ length: pageCount }, (_, index) => index).filter((index) => !selected[index]);
-      return { parts: [{ label: `${keep.length} remaining pages`, indices: keep }], planError: null };
-    }
-
-    if (mode === "ranges") {
-      if (!rangesText.trim()) return { parts: [], planError: null };
-      const groups = parseRangeGroups(rangesText, pageCount);
-      if (!groups) return { parts: [], planError: `Enter ranges between 1 and ${pageCount}, such as 1-3, 4-6, 8. Avoid empty ranges.` };
-      return { parts: groups.map((group) => ({ label: describe(group), indices: group })), planError: null };
-    }
-
-    const groupSize = Math.max(1, Math.min(Number.isFinite(everyN) ? everyN : 1, pageCount));
-    const output: Part[] = [];
-    for (let start = 0; start < pageCount; start += groupSize) {
-      const indices = Array.from({ length: Math.min(groupSize, pageCount - start) }, (_, offset) => start + offset);
-      output.push({ label: describe(indices), indices });
-    }
-    return { parts: output, planError: null };
-  }, [mode, pageCount, selectedIdx, selected, pageRangeInvalid, rangesText, everyN]);
-
-  const canRun = Boolean(file) && parts.length > 0 && !planError && status !== "processing";
-  const showGrid = mode === "extract" || mode === "delete";
-  const ctaLabel = parts.length > 1
-    ? `Split into ${parts.length} PDFs (ZIP)`
-    : mode === "delete"
-      ? "Delete selected pages and save PDF"
-      : "Create PDF";
-
-  const handleRun = async () => {
-    if (!file || !canRun) return;
-    cancelRef.current = false;
-    setResult(null);
-    setResultInfo(null);
-    setModalError(null);
-    setProgress(0);
-    setMessage("Reading the PDF...");
-    setStatus("processing");
-    await tick();
-
-    try {
-      const source = await PDFDocument.load(await file.arrayBuffer());
-      const base = makeSafeBaseName(outName);
-      const pad = String(parts.length).length;
-      const multi = parts.length > 1;
-      const outputs: { name: string; blob: Blob; pages: number }[] = [];
-
-      for (let index = 0; index < parts.length; index++) {
-        if (cancelRef.current) return;
-        const part = parts[index];
-        setMessage(multi ? `Creating part ${index + 1} of ${parts.length}: ${part.label}` : `Creating ${part.label.toLowerCase()}...`);
-        const output = await PDFDocument.create();
-        const copied = await output.copyPages(source, part.indices);
-        copied.forEach((page) => output.addPage(page));
-        const bytes = await output.save();
-        const name = multi ? `${base}-part-${String(index + 1).padStart(pad, "0")}.pdf` : `${base}.pdf`;
-        outputs.push({ name, blob: bytesToBlob(bytes), pages: copied.length });
-        setProgress(((index + 1) / parts.length) * (multi ? 82 : 92));
-        await tick();
-      }
-
-      if (cancelRef.current) return;
-      let finalBlob: Blob;
-      let finalName: string;
-      if (outputs.length === 1) {
-        finalBlob = outputs[0].blob;
-        finalName = outputs[0].name;
-      } else {
-        setMessage(`Packaging ${outputs.length} PDF files into a ZIP...`);
-        setProgress(85);
-        const JSZip = (await import("jszip")).default;
-        const zip = new JSZip();
-        outputs.forEach((output) => zip.file(output.name, output.blob));
-        finalBlob = await zip.generateAsync(
-          { type: "blob", compression: "STORE" },
-          (metadata) => {
-            if (!cancelRef.current) setProgress(85 + metadata.percent * 0.14);
-          }
-        );
-        finalName = `${base}.zip`;
-      }
-
-      if (cancelRef.current) return;
-      setResult(finalBlob);
-      setResultName(finalName);
-      setResultInfo({ outputs: outputs.length, pages: outputs.reduce((sum, output) => sum + output.pages, 0), bytes: finalBlob.size });
-      setProgress(100);
-      setMessage("Your result is ready.");
-      await new Promise((resolve) => setTimeout(resolve, 350));
-      if (mountedRef.current && !cancelRef.current) setStatus("done");
-    } catch (caught) {
-      console.error("PDF split failed:", caught);
-      setModalError("Could not split this PDF. It may be damaged, password-protected, or use features this browser tool cannot read. Try an unlocked PDF and check that at least one page is selected.");
-      setStatus("error");
-    }
-  };
-
-  const handleCancel = () => {
-    cancelRef.current = true;
-    setStatus("idle");
-    setProgress(0);
-  };
-
-  const closeModal = () => {
-    setStatus("idle");
-    setModalError(null);
-  };
-
-  const resetAll = () => {
-    cancelRef.current = true;
-    loadTokenRef.current++;
-    previewUrlsRef.current.forEach((url) => URL.revokeObjectURL(url));
-    previewUrlsRef.current.clear();
-    setFile(null);
-    setThumbs({});
-    setSelected([]);
-    setPageCount(0);
-    setPageRange("");
-    setRangesText("");
-    setEveryN(1);
-    setOutName("split");
-    setResult(null);
-    setResultInfo(null);
-    setStatus("idle");
-    setProgress(0);
-    setMessage("");
-    setModalError(null);
-    setLoadError(null);
-  };
-
-  const inputCls = "rounded-lg border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500";
-
+export default function SplitPdfPage() {
   return (
-    <main className="min-h-screen bg-gray-50 px-4 py-10 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-5xl rounded-2xl border border-gray-100 bg-white p-6 shadow-sm sm:p-10">
-        <header className="mb-8 text-center">
-          <div className="mb-4 inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-blue-50 text-blue-700">
-            <Scissors className="h-8 w-8" aria-hidden="true" />
-          </div>
-          <h1 className="text-3xl font-extrabold text-gray-900 sm:text-4xl">Split or Extract PDF Pages Online</h1>
-          <p className="mx-auto mt-3 max-w-3xl leading-relaxed text-gray-600">
-            Choose whether to extract selected pages, remove unwanted pages, divide a document by page ranges, or split it into equal page groups. Preview the planned output before creating it. Files are processed in this browser; this tool does not upload them to our server for splitting.
-          </p>
-        </header>
-
-        <section aria-labelledby="split-tool-heading">
-          <h2 id="split-tool-heading" className="sr-only">Choose a PDF split operation</h2>
-          {!file ? (
-            <div>
-              <FileDropzone onFiles={loadFile} multiple={false} label="Choose one PDF file" />
-              <p className="mt-3 text-center text-sm text-gray-500">After selecting a PDF, choose an operation and review the page ranges before creating the output.</p>
-            </div>
-          ) : (
-            <div className="space-y-6">
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-blue-100 bg-blue-50 p-4">
-                <div className="flex min-w-0 items-center gap-3">
-                  <FileText className="h-6 w-6 shrink-0 text-blue-700" aria-hidden="true" />
-                  <div className="min-w-0">
-                    <p className="truncate font-semibold text-gray-800">{file.name}</p>
-                    <p className="text-xs text-blue-800">{pageCount} {pageCount === 1 ? "page" : "pages"} · {formatBytes(file.size)}</p>
-                  </div>
-                </div>
-                <button type="button" onClick={resetAll} className="shrink-0 text-sm font-medium text-red-700 underline-offset-2 hover:underline">Choose another PDF</button>
-              </div>
-
-              <section aria-labelledby="mode-heading">
-                <h2 id="mode-heading" className="mb-3 text-lg font-bold text-gray-900">Choose what to do</h2>
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                  {MODES.map((item) => (
-                    <button
-                      type="button"
-                      key={item.key}
-                      onClick={() => setMode(item.key)}
-                      aria-pressed={mode === item.key}
-                      className={`rounded-xl border-2 p-4 text-left transition ${mode === item.key ? "border-blue-700 bg-blue-50" : "border-gray-200 bg-white hover:bg-gray-50"}`}
-                    >
-                      <span className="block text-sm font-bold text-gray-900">{item.title}</span>
-                      <span className="mt-1 block text-xs leading-relaxed text-gray-600">{item.desc}</span>
-                    </button>
-                  ))}
-                </div>
-              </section>
-
-              {showGrid && (
-                <section aria-labelledby="page-selection-heading" className="rounded-2xl border border-gray-200 bg-gray-50 p-4">
-                  <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-                    <h2 id="page-selection-heading" className="text-sm font-bold text-gray-900">
-                      {mode === "extract" ? "Pages to extract" : "Pages to delete"} ({selectedIdx.length} selected)
-                    </h2>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <label htmlFor="split-page-range" className="sr-only">Enter page numbers or ranges</label>
-                      <input
-                        id="split-page-range"
-                        value={pageRange}
-                        onChange={(event) => onPageRangeChange(event.target.value)}
-                        placeholder={`e.g. 1-3, ${Math.min(5, pageCount)}`}
-                        aria-invalid={pageRangeInvalid}
-                        aria-describedby={pageRangeInvalid ? "page-range-error" : undefined}
-                        className={`${inputCls} w-full sm:w-52 ${pageRangeInvalid ? "border-red-500" : "border-gray-300"}`}
-                      />
-                      <button type="button" onClick={() => setAll(true)} className="rounded-lg border bg-white px-3 py-2 text-xs hover:bg-gray-100">Select all</button>
-                      <button type="button" onClick={() => setAll(false)} className="rounded-lg border bg-white px-3 py-2 text-xs hover:bg-gray-100">Clear selection</button>
-                    </div>
-                  </div>
-                  {pageRangeInvalid && <p id="page-range-error" className="mb-3 text-sm text-red-700" role="alert">Enter pages from 1 to {pageCount}, such as 1-3, 5.</p>}
-                  <p className="mb-3 text-xs leading-relaxed text-gray-600">In Extract mode, selected pages are copied to a new PDF. In Delete mode, selected pages are removed and the other pages are kept.</p>
-                  <div className="grid max-h-96 grid-cols-3 gap-3 overflow-y-auto sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8">
-                    {selected.map((isSelected, index) => (
-                      <button
-                        type="button"
-                        key={index}
-                        onClick={() => togglePage(index)}
-                        aria-pressed={isSelected}
-                        aria-label={`${isSelected ? "Deselect" : "Select"} page ${index + 1}`}
-                        className={`relative flex aspect-[3/4] items-center justify-center overflow-hidden rounded-lg border-2 bg-white ${isSelected ? (mode === "delete" ? "border-red-600 opacity-60" : "border-blue-600") : "border-gray-200"}`}
-                      >
-                        {thumbs[index] ? (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img src={thumbs[index]} alt={`Preview of page ${index + 1}`} className="h-full w-full object-contain" draggable={false} />
-                        ) : (
-                          <span className="px-2 text-center text-xs text-gray-500">Preview loading or unavailable</span>
-                        )}
-                        <span className="absolute bottom-1 left-1 rounded bg-black/70 px-1.5 text-[10px] text-white">Page {index + 1}</span>
-                        {isSelected && <span className={`absolute right-1 top-1 rounded-full p-0.5 text-white ${mode === "delete" ? "bg-red-700" : "bg-blue-700"}`}><Check className="h-3 w-3" /></span>}
-                      </button>
-                    ))}
-                  </div>
-                </section>
-              )}
-
-              {mode === "ranges" && (
-                <section aria-labelledby="ranges-heading" className="rounded-2xl border border-gray-200 bg-gray-50 p-4">
-                  <h2 id="ranges-heading" className="mb-2 text-sm font-bold text-gray-900">Page ranges (each comma-separated range becomes a separate PDF)</h2>
-                  <label htmlFor="split-ranges" className="sr-only">Page ranges</label>
-                  <input id="split-ranges" value={rangesText} onChange={(event) => setRangesText(event.target.value)} placeholder="Example: 1-3, 4-6, 8" aria-invalid={Boolean(planError)} className={`${inputCls} w-full ${planError ? "border-red-500" : "border-gray-300"}`} />
-                  <p className="mt-2 text-xs text-gray-600">Example: `1-3, 4-6, 8` creates three PDFs: pages 1–3, pages 4–6, and page 8.</p>
-                  <div className="mt-3 flex flex-wrap gap-2">
-                    {[
-                      { label: "First half / second half", value: `1-${Math.ceil(pageCount / 2)}, ${Math.ceil(pageCount / 2) + 1}-${pageCount}`, disabled: pageCount < 2 },
-                      { label: "Page 1 / remaining pages", value: `1, 2-${pageCount}`, disabled: pageCount < 2 },
-                    ].map((preset) => (
-                      <button type="button" key={preset.label} disabled={preset.disabled} onClick={() => setRangesText(preset.value)} className="rounded-lg border bg-white px-3 py-1.5 text-xs hover:bg-gray-100 disabled:opacity-40">{preset.label}</button>
-                    ))}
-                  </div>
-                </section>
-              )}
-
-              {mode === "every" && (
-                <section aria-labelledby="every-heading" className="rounded-2xl border border-gray-200 bg-gray-50 p-4">
-                  <h2 id="every-heading" className="mb-2 text-sm font-bold text-gray-900">Pages in each output PDF</h2>
-                  <div className="flex flex-wrap items-center gap-3">
-                    <label htmlFor="pages-per-file" className="sr-only">Pages per output file</label>
-                    <input id="pages-per-file" type="number" min={1} max={pageCount} value={everyN} onChange={(event) => setEveryN(Math.max(1, Math.min(pageCount, Number.parseInt(event.target.value || "1", 10))))} className={`${inputCls} w-28 border-gray-300`} />
-                    {[1, 2, 5, 10].filter((number) => number <= pageCount).map((number) => (
-                      <button type="button" key={number} onClick={() => setEveryN(number)} aria-pressed={everyN === number} className={`rounded-lg border px-3 py-1.5 text-xs ${everyN === number ? "border-blue-700 bg-blue-700 text-white" : "bg-white hover:bg-gray-100"}`}>{number === 1 ? "One page per file" : `${number} pages per file`}</button>
-                    ))}
-                  </div>
-                  <p className="mt-2 text-xs text-gray-600">The last output file may contain fewer pages if the page count is not divisible by this number.</p>
-                </section>
-              )}
-
-              {planError && <div className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800" role="alert"><AlertCircle className="h-5 w-5 shrink-0" /><span>{planError}</span></div>}
-
-              {parts.length > 0 && (
-                <section aria-labelledby="result-plan-heading" className="rounded-2xl border border-gray-200 bg-white p-4">
-                  <h2 id="result-plan-heading" className="mb-2 text-sm font-bold text-gray-900">Output preview: {parts.length} {parts.length === 1 ? "PDF file" : "PDF files in a ZIP"}</h2>
-                  <ul className="grid max-h-48 grid-cols-1 gap-2 overflow-y-auto sm:grid-cols-2 lg:grid-cols-3">
-                    {parts.slice(0, 60).map((part, index) => (
-                      <li key={`${index}-${part.label}`} className="rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-xs text-gray-800">
-                        <span className="font-semibold">{parts.length > 1 ? `File ${index + 1}` : "Output"}</span> · {part.label} · {part.indices.length} {part.indices.length === 1 ? "page" : "pages"}
-                      </li>
-                    ))}
-                  </ul>
-                  {parts.length > 60 && <p className="mt-2 text-xs text-gray-600">And {parts.length - 60} additional output files.</p>}
-                  <p className="mt-3 text-xs text-gray-600">Review this plan before creating the files. Multiple outputs are packaged into a ZIP download.</p>
-                </section>
-              )}
-
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-                <label htmlFor="split-output-name" className="sr-only">Output file name</label>
-                <div className="flex items-center overflow-hidden rounded-xl border border-gray-300 sm:w-72">
-                  <input id="split-output-name" value={outName} onChange={(event) => setOutName(event.target.value)} className="min-w-0 flex-1 px-3 py-3 text-sm focus:outline-none" placeholder="File name" />
-                  <span className="bg-gray-50 px-3 py-3 text-sm text-gray-600">{parts.length > 1 ? ".zip" : ".pdf"}</span>
-                </div>
-                <div className="flex-1"><ProcessButton onClick={handleRun} loading={status === "processing"} disabled={!canRun} label={ctaLabel} loadingLabel="Creating PDF files…" /></div>
-              </div>
-            </div>
-          )}
-
-          {loadError && <div className="mt-6 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800" role="alert"><AlertCircle className="h-5 w-5 shrink-0" /><span>{loadError}</span></div>}
-        </section>
-
-        {resultInfo && status === "done" && (
-          <section className="mt-6 rounded-xl border border-green-200 bg-green-50 p-4" aria-live="polite">
-            <h2 className="font-semibold text-green-950">Your PDF output is ready</h2>
-            <p className="mt-1 text-sm text-green-900">Created {resultInfo.outputs} {resultInfo.outputs === 1 ? "file" : "files"}, containing {resultInfo.pages} selected pages. Download size: {formatBytes(resultInfo.bytes)}.</p>
-            <p className="mt-1 text-xs text-green-900">Open and check the downloaded PDF or ZIP before sharing it.</p>
-          </section>
-        )}
-
-        <aside className="mt-6 rounded-xl border border-green-100 bg-green-50 p-4 text-sm leading-relaxed text-green-950">
-          <div className="flex items-start gap-2"><ShieldCheck className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" /><p><strong>Privacy and file limitations:</strong> the selected PDF is processed in your browser for this operation and is not uploaded to our server. Password-protected or damaged PDFs may not open; this tool does not decrypt password-protected files.</p></div>
-        </aside>
-      </div>
-
-      <ProcessingModal status={status} progress={progress} title="Creating your PDF output" message={message} blob={result} filename={resultName} errorMessage={modalError} onCancel={handleCancel} onClose={closeModal} onReset={resetAll} />
-
-      <ToolSeoContent
-        id="split-pdf"
-        steps={[
-          "Choose one PDF from your device. The page count and file size appear after it opens.",
-          "Choose Extract pages to create a PDF from selected pages, Delete pages to remove selected pages, Split by ranges to make one PDF per range, or Split every N pages to divide it into equal groups.",
-          "For Extract or Delete, select page thumbnails or enter a range such as 1-3, 5. For range splitting, enter comma-separated groups such as 1-3, 4-6, 8.",
-          "Review the output preview, including each file's page range and page count. Multiple output PDFs are packaged into one ZIP.",
-          "Choose an output name, run the operation, and open the downloaded PDF or ZIP to verify its pages.",
-        ]}
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
-    </main>
+      <div className="bg-gray-50 px-4 pt-6 sm:px-6 lg:px-8">
+        <nav aria-label="Breadcrumb" className="mx-auto max-w-5xl text-sm text-gray-800">
+          <ol className="flex flex-wrap items-center gap-2">
+            <li>
+              <Link href="/" className="font-medium text-blue-700 underline-offset-2 hover:underline">Home</Link>
+            </li>
+            <li aria-hidden="true">/</li>
+            <li aria-current="page" className="font-semibold text-gray-900">Split PDF</li>
+          </ol>
+        </nav>
+      </div>
+      <SplitPdfClient>
+        <article className="mx-auto mt-8 max-w-5xl rounded-2xl border border-gray-100 bg-white p-6 text-gray-800 shadow-sm sm:p-10">
+          <h2 className="text-2xl font-bold text-gray-900">How to Split a PDF With This Tool</h2>
+          <p className="mt-3 leading-relaxed">
+            This tool opens one PDF at a time and turns it into new files in four ways. An output preview lists each file before anything is created.
+          </p>
+          <ol className="mt-4 list-decimal space-y-2 pl-6 leading-relaxed">
+            <li>Select a single PDF from your device.</li>
+            <li>Pick one of the four mode cards.</li>
+            <li>Tick page thumbnails or type numbers such as 1-3, 5. In range mode, type comma-separated groups.</li>
+            <li>Read the output preview and check the file count and page counts.</li>
+            <li>Edit the file name if you wish, run it, and open the download to confirm the pages.</li>
+          </ol>
+
+          <h2 className="mt-10 text-2xl font-bold text-gray-900">What the Four Modes Do</h2>
+          <p className="mt-3 leading-relaxed">
+            Extract copies the selected pages into one PDF, in their original order. Delete keeps everything except the selected pages. Split by ranges creates one PDF per range, and Split every N pages divides the whole document into equal groups. Extract and Delete share the page grid; in Delete mode, selected thumbnails turn red and faded.
+          </p>
+
+          <h2 className="mt-10 text-2xl font-bold text-gray-900">Settings, Limits and Naming</h2>
+          <div className="mt-4 overflow-x-auto">
+            <table className="w-full border-collapse text-sm">
+              <thead>
+                <tr>
+                  <th className={th}>Item</th>
+                  <th className={th}>Behavior in this tool</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td className={td}>Input</td>
+                  <td className={td}>One file, accepted when its type is application/pdf or its name ends in .pdf</td>
+                </tr>
+                <tr>
+                  <td className={td}>Range entry</td>
+                  <td className={td}>A number or start-end pair within the page count, with no empty entries</td>
+                </tr>
+                <tr>
+                  <td className={td}>Group size</td>
+                  <td className={td}>1 to the page count; quick buttons for 1, 2, 5 and 10 when they fit</td>
+                </tr>
+                <tr>
+                  <td className={td}>Default name</td>
+                  <td className={td}>Original name without .pdf, plus -split</td>
+                </tr>
+                <tr>
+                  <td className={td}>Several outputs</td>
+                  <td className={td}>Named -part- plus a zero-padded number, in a ZIP stored without compression</td>
+                </tr>
+                <tr>
+                  <td className={td}>Preview list</td>
+                  <td className={td}>Shows the first 60 outputs; all planned files are still created</td>
+                </tr>
+                <tr>
+                  <td className={td}>Size limit</td>
+                  <td className={td}>No cap in the page itself; large files depend on device memory and browser</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p className="mt-4 leading-relaxed">
+            Example: a 12-page report.pdf split every 5 pages gives pages 1&ndash;5, 6&ndash;10 and 11&ndash;12. With the default name, they are report-split-part-1.pdf to report-split-part-3.pdf inside report-split.zip.
+          </p>
+
+          <h2 className="mt-10 text-2xl font-bold text-gray-900">Practical Tips</h2>
+          <ul className="mt-3 list-disc space-y-2 pl-6 leading-relaxed">
+            <li>In range mode, unlisted pages are not exported, so use Delete mode to remove only a few pages.</li>
+            <li>Pages are copied into a new document, so extras such as bookmarks may not carry over. Compare the result with the original.</li>
+          </ul>
+
+          <h2 className="mt-10 text-2xl font-bold text-gray-900">Troubleshooting Messages</h2>
+          <div className="mt-4 overflow-x-auto">
+            <table className="w-full border-collapse text-sm">
+              <thead>
+                <tr>
+                  <th className={th}>Message on screen</th>
+                  <th className={th}>What to try</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td className={td}>Choose a PDF file (.pdf). Other file types are not supported.</td>
+                  <td className={td}>Pick a real PDF, or export the document as PDF first</td>
+                </tr>
+                <tr>
+                  <td className={td}>This PDF could not be opened. It may be damaged or password-protected. This tool cannot decrypt protected PDFs.</td>
+                  <td className={td}>Try an unlocked or re-saved copy</td>
+                </tr>
+                <tr>
+                  <td className={td}>Page previews could not be created, but page-range splitting may still work.</td>
+                  <td className={td}>Type page numbers instead of clicking thumbnails</td>
+                </tr>
+                <tr>
+                  <td className={td}>Enter pages from 1 to N, such as 1-3, 5.</td>
+                  <td className={td}>Use numbers within the page count (N), separated by commas</td>
+                </tr>
+                <tr>
+                  <td className={td}>You cannot delete every page. Keep at least one page.</td>
+                  <td className={td}>Clear at least one page, or change mode</td>
+                </tr>
+                <tr>
+                  <td className={td}>Enter ranges between 1 and N, such as 1-3, 4-6, 8. Avoid empty ranges.</td>
+                  <td className={td}>Remove stray commas and write each range low to high</td>
+                </tr>
+                <tr>
+                  <td className={td}>Could not split this PDF. It may be damaged, password-protected, or use features this browser tool cannot read.</td>
+                  <td className={td}>Try an unlocked copy and check that a page is selected</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h2 className="mt-10 text-2xl font-bold text-gray-900">Frequently Asked Questions</h2>
+          <div className="mt-4 space-y-5">
+            {FAQS.map((faq) => (
+              <div key={faq.question}>
+                <h3 className="text-lg font-semibold text-gray-900">{faq.question}</h3>
+                <p className="mt-1 leading-relaxed">{faq.answer}</p>
+              </div>
+            ))}
+          </div>
+
+          <h2 className="mt-10 text-2xl font-bold text-gray-900">Explore Related PDF and Image Tools</h2>
+          <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {RELATED.map((tool) => (
+              <Link
+                key={tool.href}
+                href={tool.href}
+                className="rounded-xl border border-gray-200 p-4 transition hover:border-blue-600 hover:bg-blue-50"
+              >
+                <span className="block font-semibold text-gray-900">{tool.name}</span>
+                <span className="mt-1 block text-sm text-gray-800">{tool.desc}</span>
+              </Link>
+            ))}
+          </div>
+        </article>
+      </SplitPdfClient>
+    </>
   );
 }

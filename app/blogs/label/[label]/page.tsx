@@ -9,6 +9,7 @@ export const revalidate = 300;
 export const dynamicParams = true;
 
 const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://mypdf.site").replace(/\/$/, "");
+const DEFAULT_OG = `${SITE_URL}/og-image.png`;
 const MIN_LABEL_POSTS = 2; // keep in sync with sitemap.ts
 
 type Props = { params: Promise<{ label: string }> };
@@ -50,7 +51,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
             title,
             description,
             siteName: "mypdf.site",
-            images: [{ url: "/og-image.png", width: 1200, height: 630 }],
+            images: [{ url: DEFAULT_OG, width: 1200, height: 630 }],
+        },
+        twitter: {
+            card: "summary_large_image",
+            title,
+            description,
+            images: [DEFAULT_OG],
         },
     };
 }
@@ -63,13 +70,31 @@ export default async function LabelPage({ params }: Props) {
     // "pdf tips" and "PDF Tips" are the same topic: send one URL to the official spelling
     if (data.requested !== data.label) permanentRedirect(path);
 
+    const url = `${SITE_URL}${path}`;
+    const count = data.posts.length;
+
     const jsonLd = {
         "@context": "https://schema.org",
-        "@type": "BreadcrumbList",
-        itemListElement: [
-            { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
-            { "@type": "ListItem", position: 2, name: "Blogs", item: `${SITE_URL}/blogs` },
-            { "@type": "ListItem", position: 3, name: data.label, item: `${SITE_URL}${path}` },
+        "@graph": [
+            {
+                "@type": "CollectionPage",
+                "@id": `${url}#collection`,
+                name: `${data.label} – PDF Guides & Tips`,
+                url,
+                description: `Articles and guides about ${data.label} on mypdf.site.`,
+                inLanguage: "en",
+                isPartOf: { "@id": `${SITE_URL}/#website` },
+                breadcrumb: { "@id": `${url}#breadcrumb` },
+            },
+            {
+                "@type": "BreadcrumbList",
+                "@id": `${url}#breadcrumb`,
+                itemListElement: [
+                    { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
+                    { "@type": "ListItem", position: 2, name: "Blogs", item: `${SITE_URL}/blogs` },
+                    { "@type": "ListItem", position: 3, name: data.label, item: url },
+                ],
+            },
         ],
     };
 
@@ -77,8 +102,19 @@ export default async function LabelPage({ params }: Props) {
         <main className="min-h-screen bg-gray-50 px-4 py-12 sm:px-6 lg:px-8">
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
             <div className="mx-auto max-w-7xl">
-                <p className="mb-2 text-sm"><Link href="/blogs" className="font-semibold text-blue-700 underline">All blogs</Link></p>
-                <h1 className="mb-8 text-3xl font-extrabold text-gray-900">{data.label}</h1>
+                <nav aria-label="Breadcrumb" className="mb-4 text-sm text-gray-700">
+                    <ol className="flex flex-wrap items-center gap-2">
+                        <li><Link href="/" className="font-medium text-blue-700 hover:underline">Home</Link></li>
+                        <li aria-hidden="true">/</li>
+                        <li><Link href="/blogs" className="font-medium text-blue-700 hover:underline">Blogs</Link></li>
+                        <li aria-hidden="true">/</li>
+                        <li aria-current="page" className="font-semibold text-gray-900">{data.label}</li>
+                    </ol>
+                </nav>
+                <h1 className="mb-2 text-3xl font-extrabold text-gray-900">{data.label}</h1>
+                <p className="mb-8 text-gray-700">
+                    {count} {count === 1 ? "article" : "articles"} about {data.label}.
+                </p>
                 <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
                     {data.posts.map((post) => <BlogCard key={post.id} post={post} />)}
                 </div>

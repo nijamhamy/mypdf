@@ -88,11 +88,13 @@ export default async function BlogPostPage({ params }: Props) {
                 inLanguage: "en",
                 isPartOf: { "@id": `${SITE_URL}/#website` },
                 mainEntityOfPage: { "@type": "WebPage", "@id": url },
+                breadcrumb: { "@id": `${url}#breadcrumb` },
                 author: { "@type": "Organization", name: "mypdf.site", url: SITE_URL },
                 publisher: { "@id": `${SITE_URL}/#organization` },
             },
             {
                 "@type": "BreadcrumbList",
+                "@id": `${url}#breadcrumb`,
                 itemListElement: [
                     { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
                     { "@type": "ListItem", position: 2, name: "Blogs", item: `${SITE_URL}/blogs` },
@@ -107,8 +109,14 @@ export default async function BlogPostPage({ params }: Props) {
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
 
             <article className="mx-auto max-w-3xl rounded-2xl border border-gray-100 bg-white p-6 shadow-sm sm:p-10">
-                <nav aria-label="Breadcrumb" className="mb-4 text-sm text-gray-600">
-                    <Link href="/" className="hover:underline">Home</Link> / <Link href="/blogs" className="hover:underline">Blogs</Link>
+                <nav aria-label="Breadcrumb" className="mb-4 text-sm text-gray-700">
+                    <ol className="flex flex-wrap items-center gap-2">
+                        <li><Link href="/" className="hover:underline">Home</Link></li>
+                        <li aria-hidden="true">/</li>
+                        <li><Link href="/blogs" className="hover:underline">Blogs</Link></li>
+                        <li aria-hidden="true">/</li>
+                        <li aria-current="page" className="min-w-0 max-w-full truncate font-semibold text-gray-900">{post.title}</li>
+                    </ol>
                 </nav>
 
                 <h1 className="text-3xl font-extrabold leading-tight text-gray-900 sm:text-4xl">{post.title}</h1>

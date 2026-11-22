@@ -267,9 +267,9 @@ export default async function Home() {
             <ToolsExplorer />
           </div>
 
-          <section aria-labelledby="all-tools-heading" className="scroll-mt-24 space-y-6">
+          <section aria-labelledby="tools-list-heading" className="scroll-mt-24 space-y-6">
             <div className="text-center">
-              <h2 id="all-tools-heading" className="text-2xl font-bold text-gray-900 sm:text-3xl">
+              <h2 id="tools-list-heading" className="text-2xl font-bold text-gray-900 sm:text-3xl">
                 All Free PDF Tools
               </h2>
               <p className="mt-1 text-sm text-gray-700">Every tool, with the everyday ones first.</p>

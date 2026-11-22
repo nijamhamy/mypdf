@@ -6,6 +6,8 @@ import { getAllLabels, getAllPosts } from "@/lib/blog";
 export const revalidate = 300;
 
 const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://mypdf.site").replace(/\/$/, "");
+const DEFAULT_OG = `${SITE_URL}/og-image.png`;
+const BLOGS_URL = `${SITE_URL}/blogs`;
 
 export const metadata: Metadata = {
     title: "Blogs – PDF Tips, Guides & Updates",
@@ -13,11 +15,17 @@ export const metadata: Metadata = {
     alternates: { canonical: "/blogs" },
     openGraph: {
         type: "website",
-        url: `${SITE_URL}/blogs`,
+        url: BLOGS_URL,
         title: "Blogs – PDF Tips, Guides & Updates",
         description: "Practical guides and updates on working with PDF files.",
         siteName: "mypdf.site",
-        images: [{ url: "/og-image.png", width: 1200, height: 630 }],
+        images: [{ url: DEFAULT_OG, width: 1200, height: 630 }],
+    },
+    twitter: {
+        card: "summary_large_image",
+        title: "Blogs – PDF Tips, Guides & Updates",
+        description: "Practical guides and updates on working with PDF files.",
+        images: [DEFAULT_OG],
     },
 };
 
@@ -29,16 +37,33 @@ export default async function BlogsPage() {
         "@graph": [
             {
                 "@type": "CollectionPage",
+                "@id": `${BLOGS_URL}#collection`,
                 name: "mypdf.site Blogs",
-                url: `${SITE_URL}/blogs`,
+                url: BLOGS_URL,
                 description: "Guides, tips and updates for everyday PDF work.",
+                inLanguage: "en",
                 isPartOf: { "@id": `${SITE_URL}/#website` },
+                breadcrumb: { "@id": `${BLOGS_URL}#breadcrumb` },
+                ...(posts.length > 0
+                    ? {
+                        mainEntity: {
+                            "@type": "ItemList",
+                            itemListElement: posts.slice(0, 20).map((p, i) => ({
+                                "@type": "ListItem",
+                                position: i + 1,
+                                name: p.title,
+                                url: `${SITE_URL}/blogs/${p.slug}`,
+                            })),
+                        },
+                    }
+                    : {}),
             },
             {
                 "@type": "BreadcrumbList",
+                "@id": `${BLOGS_URL}#breadcrumb`,
                 itemListElement: [
                     { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
-                    { "@type": "ListItem", position: 2, name: "Blogs", item: `${SITE_URL}/blogs` },
+                    { "@type": "ListItem", position: 2, name: "Blogs", item: BLOGS_URL },
                 ],
             },
         ],
@@ -48,6 +73,14 @@ export default async function BlogsPage() {
         <main className="min-h-screen bg-gray-50 px-4 py-12 sm:px-6 lg:px-8">
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
             <div className="mx-auto max-w-7xl">
+                <nav aria-label="Breadcrumb" className="mb-4 text-sm text-gray-700">
+                    <ol className="flex flex-wrap items-center gap-2">
+                        <li><Link href="/" className="font-medium text-blue-700 hover:underline">Home</Link></li>
+                        <li aria-hidden="true">/</li>
+                        <li aria-current="page" className="font-semibold text-gray-900">Blogs</li>
+                    </ol>
+                </nav>
+
                 <header className="mb-8 text-center">
                     <h1 className="text-3xl font-extrabold text-gray-900 sm:text-4xl">Blogs</h1>
                     <p className="mx-auto mt-3 max-w-2xl text-gray-700">Guides, tips and updates for everyday PDF work.</p>
