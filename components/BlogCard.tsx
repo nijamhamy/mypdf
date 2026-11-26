@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, Clock } from "lucide-react";
 import { formatDate, type BlogPost } from "@/lib/blog";
+import ToolViewCount from "@/components/ToolViewCount";
 
 export default function BlogCard({ post }: { post: BlogPost }) {
     return (
@@ -12,10 +13,11 @@ export default function BlogCard({ post }: { post: BlogPost }) {
                 </Link>
             )}
             <div className="flex flex-1 flex-col p-6">
-                <div className="mb-2 flex items-center gap-2 text-xs text-gray-600">
+                <div className="mb-2 flex flex-wrap items-center gap-2 text-xs text-gray-600">
                     <time dateTime={post.published}>{formatDate(post.published)}</time>
                     <span aria-hidden="true">•</span>
                     <span className="inline-flex items-center gap-1"><Clock className="h-3.5 w-3.5" aria-hidden="true" />{post.readMinutes} min read</span>
+                    <ToolViewCount slug={`blog/${post.slug}`} />
                 </div>
                 <h2 className="mb-2 text-xl font-bold text-gray-900">
                     <Link href={`/blogs/${post.slug}`} className="hover:text-red-700">{post.title}</Link>
