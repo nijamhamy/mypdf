@@ -4,6 +4,7 @@ import { useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { Search, X, ArrowRight, CheckCircle2, SearchX } from 'lucide-react';
 import { TOOLS, CATEGORY_LABELS, type ToolCategory } from '@/lib/tools';
+import ToolViewCount from "@/components/ToolViewCount";
 
 export default function ToolsExplorer() {
     const [query, setQuery] = useState('');
@@ -75,8 +76,8 @@ export default function ToolsExplorer() {
                             aria-selected={category === c.id}
                             onClick={() => setCategory(c.id)}
                             className={`px-3.5 py-1.5 text-sm rounded-full border transition ${category === c.id
-                                    ? 'bg-blue-600 text-white border-blue-600'
-                                    : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50'
+                                ? 'bg-blue-600 text-white border-blue-600'
+                                : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50'
                                 }`}
                         >
                             {c.label}{' '}
@@ -134,9 +135,12 @@ export default function ToolsExplorer() {
                                         ))}
                                     </ul>
                                 </div>
-                                <div className="mt-6 flex items-center text-sm font-semibold text-blue-600">
-                                    <span>Open tool</span>
-                                    <ArrowRight className="w-4 h-4 ml-2 transition-transform group-hover:translate-x-1" />
+                                <div className="mt-6 flex items-center justify-between gap-3">
+                                    <div className="flex items-center text-sm font-semibold text-blue-600">
+                                        <span>Open tool</span>
+                                        <ArrowRight className="w-4 h-4 ml-2 transition-transform group-hover:translate-x-1" />
+                                    </div>
+                                    <ToolViewCount slug={t.id} />
                                 </div>
                             </Link>
                         </li>

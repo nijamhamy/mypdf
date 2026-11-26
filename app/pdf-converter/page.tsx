@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowRight, ArrowRightLeft, MousePointerClick, ShieldCheck, Zap } from "lucide-react";
 import ToolsExplorer from "./ToolsExplorer";
 import { TOOLS } from "@/lib/tools";
+import ToolViewCount from "@/components/ToolViewCount";
 
 const SITE = "https://mypdf.site";
 const SLUG = "pdf-converter";
@@ -194,9 +195,12 @@ export default function PDFConverterPage() {
                                             <h3 className="mb-2 text-xl font-bold text-gray-900">{tool.title}</h3>
                                             <p className="text-sm leading-relaxed text-gray-700">{tool.short}</p>
                                         </div>
-                                        <div className="mt-6 flex items-center text-sm font-semibold text-blue-700">
-                                            <span>Open tool</span>
-                                            <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+                                        <div className="mt-6 flex items-center justify-between gap-3">
+                                            <div className="flex items-center text-sm font-semibold text-blue-700">
+                                                <span>Open tool</span>
+                                                <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+                                            </div>
+                                            <ToolViewCount slug={tool.id} />
                                         </div>
                                     </Link>
                                 </li>
@@ -238,9 +242,12 @@ export default function PDFConverterPage() {
                                                 ))}
                                             </ul>
                                         </div>
-                                        <div className="mt-8 flex items-center text-sm font-semibold text-blue-700">
-                                            <span>Get started</span>
-                                            <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+                                        <div className="mt-8 flex items-center justify-between gap-3">
+                                            <div className="flex items-center text-sm font-semibold text-blue-700">
+                                                <span>Get started</span>
+                                                <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+                                            </div>
+                                            <ToolViewCount slug={tool.id} />
                                         </div>
                                     </Link>
                                 );
