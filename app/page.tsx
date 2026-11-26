@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import ToolsExplorer from "@/app/pdf-converter/ToolsExplorer";
 import BlogCard from "@/components/BlogCard";
+import ToolViewCount from "@/components/ToolViewCount";
 import { TOOLS } from "@/lib/tools";
 import { getAllPosts } from "@/lib/blog";
 import { FAQ_ITEMS } from "@/app/faq/faq-data";
@@ -253,9 +254,12 @@ export default async function Home() {
                       <h3 className="mb-2 text-xl font-bold text-gray-900">{tool.title}</h3>
                       <p className="text-sm leading-relaxed text-gray-800">{tool.short}</p>
                     </div>
-                    <div className="mt-6 flex items-center text-sm font-semibold text-blue-800">
-                      <span>Open tool</span>
-                      <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+                    <div className="mt-6 flex items-center justify-between gap-3">
+                      <div className="flex items-center text-sm font-semibold text-blue-800">
+                        <span>Open tool</span>
+                        <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+                      </div>
+                      <ToolViewCount slug={tool.id} />
                     </div>
                   </Link>
                 </li>
@@ -288,6 +292,9 @@ export default async function Home() {
                     <span className="min-w-0 flex-1">
                       <span className="block text-sm font-semibold text-gray-900">{tool.title}</span>
                       <span className="block text-xs text-gray-700">{tool.short}</span>
+                      <span className="mt-1 block">
+                        <ToolViewCount slug={tool.id} />
+                      </span>
                     </span>
                     <ArrowRight className="h-4 w-4 text-gray-500 transition group-hover:translate-x-1 group-hover:text-blue-700" aria-hidden="true" />
                   </Link>
