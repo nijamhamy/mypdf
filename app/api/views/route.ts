@@ -1,4 +1,5 @@
 // File location: app/api/views/route.ts
+import { createHash } from "crypto";
 import { getStore } from "@netlify/blobs";
 import { NextResponse } from "next/server";
 import { TOOLS } from "@/lib/tools";
@@ -7,6 +8,22 @@ import { getAllPosts } from "@/lib/blog";
 export const dynamic = "force-dynamic";
 
 const openStore = () => getStore({ name: "tool-views", consistency: "strong" });
+const openDedupeStore = () => getStore({ name: "view-dedupe", consistency: "strong" });
+
+// இன்றைய நாள் (UTC), எ.கா. 2026-11-26
+const today = () => new Date().toISOString().slice(0, 10);
+
+// IP + browser + நாள் + tool சேர்த்து ஒரு வழி code (IP-ஐ நேரடியாகச் சேமிக்காது)
+function visitorCode(request: Request, slug: string, day: string) {
+    const ip =
+        request.headers.get("x-nf-client-connection-ip") ||
+        request.headers.get("x-forwarded-for")?.split(",")[0].trim() ||
+        "unknown";
+    const agent = request.headers.get("user-agent") || "";
+    return createHash("sha256")
+        .update(`${process.env.VIEW_SALT ?? ""}|${day}|${slug}|${ip}|${agent}`)
+        .digest("hex");
+}
 
 // ஒரு key நம் tool அல்லது blog post தானா என்று பார்க்கும்
 async function isValidKey(key: string) {
@@ -40,7 +57,7 @@ export async function GET() {
     }
 }
 
-// ஒரு tool அல்லது blog post-இன் view-ஐ 1 கூட்டும்
+// ஒரு tool அல்லது blog post-இன் view-ஐ 1 கூட்டும் (ஒரு user-க்கு, ஒரு tool-க்கு, ஒரு நாளுக்கு ஒருமுறை)
 export async function POST(request: Request) {
     const body = await request.json().catch(() => null);
     const slug: unknown = body?.slug;
@@ -49,12 +66,28 @@ export async function POST(request: Request) {
         return NextResponse.json({ error: "Invalid request" }, { status: 400 });
     }
 
+    // பொதுவான bots-ஐ நிராகரி
+    const agent = request.headers.get("user-agent") || "";
+    if (!agent || /bot|crawl|spider|slurp|headless|curl|wget|python|node-fetch|axios/i.test(agent)) {
+        return NextResponse.json({ slug, counted: false });
+    }
+
     try {
         if (!(await isValidKey(slug))) {
             return NextResponse.json({ error: "Unknown page" }, { status: 400 });
         }
 
         const store = openStore();
+        const dedupe = openDedupeStore();
+        const day = today();
+        const dedupeKey = `${day}/${visitorCode(request, slug, day)}`;
+
+        // இன்று இந்த user இந்த tool-ஐ ஏற்கனவே count செய்திருந்தால் நிறுத்து
+        const { modified: isNewToday } = await dedupe.set(dedupeKey, "1", { onlyIfNew: true });
+        if (!isNewToday) {
+            const existing = Number((await store.get(slug)) ?? 0);
+            return NextResponse.json({ slug, views: existing, counted: false });
+        }
 
         // ஒரே நேரத்தில் பலர் வந்தால் count தொலையாமல் இருக்க மீண்டும் முயற்சி
         for (let attempt = 0; attempt < 5; attempt++) {
@@ -67,8 +100,11 @@ export async function POST(request: Request) {
                 current?.etag ? { onlyIfMatch: current.etag } : { onlyIfNew: true }
             );
 
-            if (modified) return NextResponse.json({ slug, views });
+            if (modified) return NextResponse.json({ slug, views, counted: true });
         }
+
+        // கூட்ட முடியவில்லை என்றால், மீண்டும் முயற்சிக்க அனுமதி
+        await dedupe.delete(dedupeKey);
         return NextResponse.json({ error: "Busy" }, { status: 503 });
     } catch (error) {
         console.error("Failed to save view", error);

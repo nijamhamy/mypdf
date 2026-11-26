@@ -19,18 +19,19 @@ export default function ToolViewTracker() {
         const slug = post ? `blog/${post[1]}` : path;
         if (!post && !TOOLS.some((tool) => tool.id === slug)) return;
 
-        // ஒரே tab-இல் refresh செய்தால் மீண்டும் count ஆகாது
+        // இன்று இந்த tool ஏற்கனவே count ஆகியிருந்தால் மீண்டும் அனுப்பாது
+        const day = new Date().toISOString().slice(0, 10);
         const storageKey = `viewed:${slug}`;
         try {
-            if (sessionStorage.getItem(storageKey)) return;
-            sessionStorage.setItem(storageKey, "1");
+            if (localStorage.getItem(storageKey) === day) return;
+            localStorage.setItem(storageKey, day);
         } catch {
-            // storage block ஆனாலும் count செய்யலாம்
+            // storage block ஆனாலும் server தடுக்கும்
         }
 
         const forget = () => {
             try {
-                sessionStorage.removeItem(storageKey);
+                localStorage.removeItem(storageKey);
             } catch { }
         };
 
@@ -40,8 +41,21 @@ export default function ToolViewTracker() {
             body: JSON.stringify({ slug }),
             keepalive: true,
         })
-            .then((res) => {
-                if (!res.ok) forget();
+            .then(async (res) => {
+                if (!res.ok) {
+                    forget();
+                    return;
+                }
+                // புதிய எண்ணை உடனே காட்ட, browser-இல் வைத்து எல்லா counters-க்கும் தெரிவி
+                const data = await res.json().catch(() => null);
+                if (typeof data?.views === "number") {
+                    try {
+                        sessionStorage.setItem(`viewcount:${slug}`, String(data.views));
+                    } catch { }
+                    window.dispatchEvent(
+                        new CustomEvent("view-counted", { detail: { slug, views: data.views } })
+                    );
+                }
             })
             .catch(forget);
     }, [pathname]);
