@@ -7,7 +7,7 @@ import BlogCard from "@/components/BlogCard";
 import { formatDate, getAllPosts, getPostBySlug, getRelatedPosts } from "@/lib/blog";
 import "../blog-content.css";
 
-export const revalidate = 300;
+export const revalidate = 60; // must be a plain number (was 300)
 export const dynamicParams = true; // new Blogger posts work without a redeploy
 
 const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://mypdf.site").replace(/\/$/, "");

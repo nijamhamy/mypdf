@@ -3,7 +3,7 @@ import Link from "next/link";
 import BlogCard from "@/components/BlogCard";
 import { getAllLabels, getAllPosts } from "@/lib/blog";
 
-export const revalidate = 300;
+export const revalidate = 60; // must be a plain number (was 300)
 
 const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://mypdf.site").replace(/\/$/, "");
 const DEFAULT_OG = `${SITE_URL}/og-image.png`;

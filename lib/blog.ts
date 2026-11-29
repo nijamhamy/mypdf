@@ -1,7 +1,7 @@
 import { cache } from "react";
 
 const API_BASE = "https://www.googleapis.com/blogger/v3/blogs";
-const REVALIDATE_SECONDS = 300; // new Blogger posts appear within ~5 minutes
+const REVALIDATE_SECONDS = 60; // was 300: new Blogger posts appear within ~1 minute
 const MAX_PAGES = 10; // 10 x 50 = 500 posts
 const FETCH_TIMEOUT_MS = 10_000;
 
@@ -215,7 +215,11 @@ async function fetchJson<T>(url: string): Promise<T> {
         const ctrl = new AbortController();
         const timer = setTimeout(() => ctrl.abort(), FETCH_TIMEOUT_MS);
         try {
-            const res = await fetch(url, { next: { revalidate: REVALIDATE_SECONDS }, signal: ctrl.signal });
+            // The "blogger" tag lets /api/revalidate clear this data instantly
+            const res = await fetch(url, {
+                next: { revalidate: REVALIDATE_SECONDS, tags: ["blogger"] },
+                signal: ctrl.signal,
+            });
             if (!res.ok) throw new Error(`Blogger API responded ${res.status}`); // never log the URL: it holds the key
             return (await res.json()) as T;
         } catch (err) {
@@ -228,7 +232,7 @@ async function fetchJson<T>(url: string): Promise<T> {
 }
 
 /**
- * All live posts, newest first. Cached per request, revalidated every 5 minutes.
+ * All live posts, newest first. Cached per request, revalidated every minute.
  * THROWS if Blogger cannot be reached, so Next.js keeps serving the last good page
  * instead of caching an empty blog (which would show 404s to Google).
  */

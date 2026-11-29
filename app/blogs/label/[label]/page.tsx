@@ -5,7 +5,7 @@ import { notFound, permanentRedirect } from "next/navigation";
 import BlogCard from "@/components/BlogCard";
 import { getCanonicalLabel, getPostsByLabel } from "@/lib/blog";
 
-export const revalidate = 300;
+export const revalidate = 60; // must be a plain number (was 300)
 export const dynamicParams = true;
 
 const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://mypdf.site").replace(/\/$/, "");
