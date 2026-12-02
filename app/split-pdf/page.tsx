@@ -1,8 +1,9 @@
+import { SITE as siteConfig } from "@/lib/site";
 import type { Metadata } from "next";
 import Link from "next/link";
 import SplitPdfClient from "./SplitPdfClient";
 
-const SITE = "https://mypdf.site";
+const SITE = siteConfig.url;
 const SLUG = "split-pdf";
 const PAGE_URL = `${SITE}/${SLUG}`;
 // 59 characters including " | MyPDF.site"
@@ -152,6 +153,12 @@ export default function SplitPdfPage() {
             <li>Read the output preview and check the file count and page counts.</li>
             <li>Edit the file name if you wish, run it, and open the download to confirm the pages.</li>
           </ol>
+
+          <section className="mt-8 rounded-xl border border-gray-200 bg-gray-50 p-4 sm:p-6">
+              <h2 className="text-xl font-bold text-gray-900">Send a single invoice from a monthly statement bundle</h2>
+              <p className="mt-3 leading-relaxed">If an invoice occupies pages 12?14 of a 30-page bundle, extract pages 12?14 as one PDF. The extracted file starts at page 1 in your PDF viewer even if the printed footer still says 12.</p>
+              <p className="mt-3 leading-relaxed">Confirm that the download has three pages, then check the first and last pages for customer details or adjacent invoices before forwarding.</p>
+          </section>
 
           <h2 className="mt-10 text-2xl font-bold text-gray-900">What the Four Modes Do</h2>
           <p className="mt-3 leading-relaxed">

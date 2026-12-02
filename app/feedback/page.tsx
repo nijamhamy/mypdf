@@ -1,10 +1,11 @@
+import { SITE as siteConfig } from "@/lib/site";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Bug, Clock, Lightbulb, MessageSquare } from "lucide-react";
 import FeedbackForm from "./FeedbackForm";
 
 
-const SITE = "https://mypdf.site";
+const SITE = siteConfig.url;
 const SLUG = "feedback";
 const PAGE_URL = `${SITE}/${SLUG}`;
 // 58 characters including " | MyPDF.site"

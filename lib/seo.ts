@@ -1,7 +1,8 @@
+import { SITE as siteConfig } from "./site";
 import type { Metadata } from 'next';
 import { TOOLS } from './tools';
 
-export const SITE_URL = 'https://mypdf.site';
+export const SITE_URL = siteConfig.url;
 export const SITE_NAME = 'mypdf.site';
 
 const OG_IMAGE = `${SITE_URL}/og-image.png`;

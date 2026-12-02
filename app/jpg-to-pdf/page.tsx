@@ -1,8 +1,9 @@
+import { SITE as siteConfig } from "@/lib/site";
 import type { Metadata } from "next";
 import Link from "next/link";
 import JpgToPdfClient from "./JpgToPdfClient";
 
-const SITE = "https://mypdf.site";
+const SITE = siteConfig.url;
 const SLUG = "jpg-to-pdf";
 const PAGE_URL = `${SITE}/${SLUG}`;
 const TITLE = "JPG to PDF Converter with Target File Size | MyPDF.site"; // 55 chars
@@ -148,6 +149,12 @@ export default function Page() {
                         <li>Pick Target size and enter a value such as 10 or 15 MB, or choose a fixed quality.</li>
                         <li>Select Convert, then download the PDF and check the pages.</li>
                     </ol>
+
+                    <section className="mt-8 rounded-xl border border-gray-200 bg-gray-50 p-4 sm:p-6">
+                        <h2 className="text-xl font-bold text-gray-900">Turn phone photos of receipts into a reimbursement packet</h2>
+                        <p className="mt-3 leading-relaxed">Put the photos in transaction order and choose the paper size the recipient expects, such as A4 or US Letter. Use a fit option that keeps the whole image visible so narrow receipts keep their outer edges.</p>
+                        <p className="mt-3 leading-relaxed">Check each receipt?s total and date in the finished PDF. Rotate or retake dark or sideways photos before exporting if the details are difficult to read.</p>
+                    </section>
 
                     <h2 className="mt-8 text-2xl font-bold text-gray-900">Page size, margins and fit</h2>
                     <div className="mt-3 overflow-x-auto">

@@ -1,3 +1,4 @@
+import { SITE as siteConfig } from "@/lib/site";
 import { cache } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -10,7 +11,7 @@ import "../blog-content.css";
 export const revalidate = 60; // must be a plain number
 export const dynamicParams = true; // new Blogger posts work without a redeploy
 
-const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://mypdf.site").replace(/\/$/, "");
+const SITE_URL = siteConfig.url;
 const DEFAULT_OG = `${SITE_URL}/og-image.png`;
 
 // The layout template appends " | mypdf.site" (13 chars), so keep the base title short.

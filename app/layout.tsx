@@ -1,13 +1,15 @@
+import { SITE as siteConfig } from "@/lib/site";
 import type { Metadata, Viewport } from 'next';
 import { Inter } from 'next/font/google';
 import { GoogleAnalytics } from '@next/third-parties/google';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
+import PageNavigationSpinner from '@/components/PageNavigationSpinner';
 import './globals.css';
 
 const inter = Inter({ subsets: ['latin'], display: 'swap' });
 
-const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? 'https://mypdf.site').replace(/\/+$/, '');
+const SITE_URL = siteConfig.url;
 const ADSENSE_CLIENT = process.env.NEXT_PUBLIC_ADSENSE_CLIENT;
 const GSC_VERIFICATION = process.env.NEXT_PUBLIC_GSC_VERIFICATION;
 const GA_ID = process.env.NEXT_PUBLIC_GA_ID;
@@ -134,6 +136,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           {children}
         </div>
         <Footer />
+        <PageNavigationSpinner />
 
         <script
           type="application/ld+json"

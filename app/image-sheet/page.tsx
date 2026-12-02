@@ -1,8 +1,9 @@
+import { SITE as siteConfig } from "@/lib/site";
 import type { Metadata } from "next";
 import Link from "next/link";
 import ImageSheetClient from "./ImageSheetClient";
 
-const SITE = "https://mypdf.site";
+const SITE = siteConfig.url;
 const SLUG = "image-sheet";
 const URL = `${SITE}/${SLUG}`;
 const TITLE = "Image Sheet Maker: Print Copies on PDF | MyPDF.site"; // 51 chars
@@ -148,6 +149,12 @@ export default function Page() {
                         <li>Check the preview and the estimated print resolution.</li>
                         <li>Save as PDF, PNG or JPG, then print at Actual size or 100%.</li>
                     </ol>
+
+                    <section className="mt-8 rounded-xl border border-gray-200 bg-gray-50 p-4 sm:p-6">
+                        <h2 className="text-xl font-bold text-gray-900">Print a sheet of 2 ? 2 inch photos</h2>
+                        <p className="mt-3 leading-relaxed">Choose a fixed photo size of 2 ? 2 inches and select the paper loaded in your printer. Use the preview to see how many copies fit inside the margins.</p>
+                        <p className="mt-3 leading-relaxed">Print using Actual size or 100% and measure one photo with a ruler before cutting the sheet. If the photos are for an application, confirm the required dimensions with the issuing authority.</p>
+                    </section>
 
                     <h2 className="mt-8 text-2xl font-bold text-gray-900">Choosing a layout mode</h2>
                     <p className="mt-3 leading-relaxed">

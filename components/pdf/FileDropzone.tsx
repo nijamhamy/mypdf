@@ -1,15 +1,16 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { Upload } from 'lucide-react';
 
 interface Props {
-    onFiles: (files: File[]) => void;
+    onFiles: (files: File[], rejectedCount: number) => void;
     multiple?: boolean;
     compact?: boolean;
     label?: string;
     accept?: string;
     hint?: string;
+    reportRejected?: boolean;
 }
 
 function matches(file: File, accept: string) {
@@ -29,42 +30,40 @@ export default function FileDropzone({
     label,
     accept = 'application/pdf,.pdf',
     hint,
+    reportRejected = false,
 }: Props) {
-    const inputRef = useRef<HTMLInputElement>(null);
     const [dragging, setDragging] = useState(false);
 
     const handle = (list: FileList | null) => {
-        if (!list) return;
+        if (!list?.length) return;
         const files = Array.from(list).filter((f) => matches(f, accept));
-        if (files.length) onFiles(multiple ? files : files.slice(0, 1));
+        if (files.length || reportRejected) onFiles(multiple ? files : files.slice(0, 1), list.length - files.length);
     };
 
     return (
-        <div
+        <label
             onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
             onDragLeave={() => setDragging(false)}
             onDrop={(e) => { e.preventDefault(); setDragging(false); handle(e.dataTransfer.files); }}
-            onClick={() => inputRef.current?.click()}
-            className={`cursor-pointer border-2 border-dashed rounded-2xl text-center transition-colors ${dragging ? 'border-red-500 bg-red-50' : 'border-gray-300 bg-gray-50/50 hover:border-red-500'
+            className={`block cursor-pointer border-2 border-dashed rounded-2xl text-center transition-colors focus-within:ring-2 focus-within:ring-red-700 focus-within:ring-offset-2 ${dragging ? 'border-red-500 bg-red-50' : 'border-gray-300 bg-gray-50/50 hover:border-red-500'
                 } ${compact ? 'p-4' : 'p-10'}`}
         >
             <input
-                ref={inputRef}
                 type="file"
                 accept={accept}
                 multiple={multiple}
-                className="hidden"
+                className="sr-only"
                 onChange={(e) => { handle(e.target.files); e.target.value = ''; }}
             />
-            <div className={`flex ${compact ? 'flex-row gap-3' : 'flex-col'} items-center justify-center`}>
-                <Upload className={`${compact ? 'w-6 h-6' : 'w-12 h-12 mb-3'} text-red-500`} />
-                <div>
-                    <p className="font-semibold text-gray-700">{label ?? 'Click to select files'}</p>
+            <span className={`flex ${compact ? 'flex-row gap-3' : 'flex-col'} items-center justify-center`}>
+                <Upload aria-hidden="true" className={`${compact ? 'w-6 h-6' : 'w-12 h-12 mb-3'} text-red-500`} />
+                <span>
+                    <span className="block font-semibold text-gray-700">{label ?? 'Click to select files'}</span>
                     {!compact && (
-                        <p className="text-sm text-gray-500 mt-1">{hint ?? 'or drag and drop files here'}</p>
+                        <span className="mt-1 block text-sm text-gray-500">{hint ?? 'or drag and drop files here'}</span>
                     )}
-                </div>
-            </div>
-        </div>
+                </span>
+            </span>
+        </label>
     );
 }

@@ -1,8 +1,9 @@
+import { SITE as siteConfig } from "@/lib/site";
 import type { Metadata } from "next";
 import Link from "next/link";
 import EditPdfClient from "./EditPdfClient";
 
-const SITE = "https://mypdf.site";
+const SITE = siteConfig.url;
 const SLUG = "edit-pdf";
 const PAGE_URL = `${SITE}/${SLUG}`;
 // 60 characters including " | MyPDF.site"
@@ -152,6 +153,12 @@ export default function EditPdfPage() {
                         <li>Change pages with the arrows or the thumbnail strip, where a dot marks pages that have edits.</li>
                         <li>Tick Secure flatten if needed, name the file and press Save PDF.</li>
                     </ol>
+
+                    <section className="mt-8 rounded-xl border border-gray-200 bg-gray-50 p-4 sm:p-6">
+                        <h2 className="text-xl font-bold text-gray-900">Mark two changes on a floor plan for review</h2>
+                        <p className="mt-3 leading-relaxed">Add an outline rectangle around the affected room and place a short numbered text note next to it. Keep the outline thin so underlying dimensions stay visible.</p>
+                        <p className="mt-3 leading-relaxed">Check the saved PDF at full-page size and zoomed in. If you need to remove a confidential detail instead, use a dedicated redaction workflow that removes the underlying data.</p>
+                    </section>
 
                     <h2 className="mt-10 text-2xl font-bold text-gray-900">Tools at a Glance</h2>
                     <div className="mt-4 overflow-x-auto">

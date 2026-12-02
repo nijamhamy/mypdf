@@ -1,8 +1,9 @@
+import { SITE as siteConfig } from "@/lib/site";
 import type { Metadata } from "next";
 import Link from "next/link";
 import PdfToJpgClient from "./PdfToJpgClient";
 
-const SITE = "https://mypdf.site";
+const SITE = siteConfig.url;
 const SLUG = "pdf-to-jpg";
 const PAGE_URL = `${SITE}/${SLUG}`;
 const TITLE = "PDF to JPG, PNG or WebP Converter Online | MyPDF.site"; // 53 chars
@@ -148,6 +149,12 @@ export default function Page() {
                         <li>Select Convert. One page downloads as an image, and several pages download as a ZIP.</li>
                         <li>Open the result and check that text is readable before you share it.</li>
                     </ol>
+
+                    <section className="mt-8 rounded-xl border border-gray-200 bg-gray-50 p-4 sm:p-6">
+                        <h2 className="text-xl font-bold text-gray-900">Export one chart page for a presentation</h2>
+                        <p className="mt-3 leading-relaxed">If a chart is on page 8, select that page and try PNG to keep its labels and fine lines sharp. Use a higher resolution if the chart needs to fill the slide.</p>
+                        <p className="mt-3 leading-relaxed">Check the chart labels at presentation size. If you need a smaller attachment, try JPG and compare how the legend looks after export.</p>
+                    </section>
 
                     <h2 className="mt-8 text-2xl font-bold text-gray-900">Choosing the image format</h2>
                     <div className="mt-3 overflow-x-auto">

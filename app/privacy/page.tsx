@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { LegalLayout, LegalSection } from '@/components/LegalLayout';
 import { SITE } from '@/lib/site';
 
-const PAGE_URL = 'https://mypdf.site/privacy';
+const PAGE_URL = `${SITE.url}/privacy`;
 const DESCRIPTION =
     'How mypdf.site handles your information: files stay in your browser, how cookies and Google advertising work, and the choices you have.';
 
@@ -55,14 +55,14 @@ const jsonLd = {
             url: PAGE_URL,
             description: DESCRIPTION,
             inLanguage: 'en',
-            isPartOf: { '@id': 'https://mypdf.site/#website' },
+            isPartOf: { '@id': `${SITE.url}/#website` },
             breadcrumb: { '@id': `${PAGE_URL}#breadcrumb` },
         },
         {
             '@type': 'BreadcrumbList',
             '@id': `${PAGE_URL}#breadcrumb`,
             itemListElement: [
-                { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://mypdf.site/' },
+                { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
                 { '@type': 'ListItem', position: 2, name: 'Privacy Policy', item: PAGE_URL },
             ],
         },

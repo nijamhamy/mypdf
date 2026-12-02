@@ -1,67 +1,72 @@
-import Link from 'next/link';
-import { TOOLS } from '@/lib/tools';
-import { SITE } from '@/lib/site';
+﻿import Link from "next/link";
+import { CodeXml, FileText } from "lucide-react";
+import { SITE } from "@/lib/site";
 
-const linkCls = 'hover:text-white transition-colors';
+const groups = [
+    {
+        title: "Tools",
+        links: [
+            ["/pdf-converter", "All tools"], ["/merge-pdf", "Merge PDF"],
+            ["/compress-pdf", "Compress PDF"], ["/sign-pdf", "Sign PDF"],
+        ],
+    },
+    {
+        title: "Help",
+        links: [
+            ["/blogs", "Guides"], ["/features", "Features"], ["/faq", "FAQ"],
+            ["/contact", "Contact"], ["/feedback", "Feedback"],
+        ],
+    },
+    {
+        title: "Project",
+        links: [["/about", "About MyPDF"], ["/support-project", "Support"]],
+    },
+] as const;
+
+const legalLinks = [
+    ["/privacy", "Privacy"], ["/terms", "Terms"],
+    ["/disclaimer", "Disclaimer"], ["/privacy#ad-choices", "Advertising choices"],
+] as const;
+
+const linkClass = "inline-block py-1 text-slate-300 underline-offset-4 transition-colors hover:text-white hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-rose-300";
 
 export default function Footer() {
     return (
-        <footer className="bg-gray-900 text-gray-300 pt-12 pb-8 mt-20 border-t border-gray-800">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-10">
-                <div className="lg:col-span-2">
-                    <h3 className="text-white text-lg font-bold mb-4">{SITE.name}</h3>
-                    <p className="text-sm text-gray-400 leading-relaxed max-w-sm">
-                        Free online tools to merge, split, rotate, watermark, number and convert PDF files. Everything runs in your
-                        browser, so your documents are not uploaded for processing.
-                    </p>
-                    <p className="text-xs text-gray-500 mt-4">
-                        Questions? <Link href="/contact" className="underline hover:text-white">Contact us</Link>
-                    </p>
-                </div>
-
-                <nav aria-label="PDF tools">
-                    <h4 className="text-white font-semibold mb-3">PDF tools</h4>
-                    <ul className="space-y-2 text-sm">
-                        {TOOLS.map((t) => (
-                            <li key={t.id}><Link href={t.href} className={linkCls}>{t.title}</Link></li>
+        <footer className="border-t border-slate-800 bg-[#19151b] text-slate-300">
+            <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                <div className="grid gap-6 py-7 lg:grid-cols-[.85fr_1.5fr] lg:items-start lg:gap-10">
+                    <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-3 lg:items-start">
+                        <div>
+                            <Link href="/" className="inline-flex items-center gap-2 text-lg font-extrabold tracking-tight text-white underline-offset-4 hover:underline">
+                                <span className="grid size-8 place-items-center rounded-lg bg-red-700 text-white"><FileText size={17} aria-hidden="true" /></span>
+                                {SITE.name}
+                            </Link>
+                            <p className="mt-2 text-sm text-slate-300">Private PDF tools that run in your browser.</p>
+                        </div>
+                        <a href="https://www.linkedin.com/in/nijamhami/" target="_blank" rel="noopener noreferrer"
+                            className="inline-flex items-center gap-2.5 rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-sm text-white transition-colors hover:border-rose-300 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-rose-300">
+                            <CodeXml size={18} className="shrink-0 text-rose-300" aria-hidden="true" />
+                            <span><span className="block font-semibold">Mohammathu Nijam</span><span className="block text-xs text-slate-300">Developer · LinkedIn</span></span>
+                        </a>
+                    </div>
+                    <div className="grid grid-cols-2 gap-x-5 gap-y-4 sm:grid-cols-3">
+                        {groups.map(({ title, links }) => (
+                            <nav key={title} aria-label={`Footer ${title.toLowerCase()}`}>
+                                <p className="mb-1 text-sm font-bold text-white">{title}</p>
+                                <ul className="flex flex-wrap gap-x-3 text-sm">
+                                    {links.map(([href, label]) => <li key={href}><Link href={href} className={linkClass}>{label}</Link></li>)}
+                                </ul>
+                            </nav>
                         ))}
-                    </ul>
-                </nav>
-
-                <nav aria-label="Help and company">
-                    <h4 className="text-white font-semibold mb-3">Help &amp; company</h4>
-                    <ul className="space-y-2 text-sm">
-                        <li><Link href="/about" className={linkCls}>About us</Link></li>
-                        <li><Link href="/features" className={linkCls}>Features &amp; guides</Link></li>
-                        <li><Link href="/blogs" className={linkCls}>Blogs</Link></li>
-                        <li><Link href="/faq" className={linkCls}>FAQ</Link></li>
-                        <li><Link href="/pdf-converter" className={linkCls}>PDF converter hub</Link></li>
-                        <li><Link href="/feedback" className={linkCls}>Feedback</Link></li>
-                        <li><Link href="/contact" className={linkCls}>Contact us</Link></li>
-                        <li><Link href="/support-project" className={linkCls}>Support the project</Link></li>
-                    </ul>
-                </nav>
-
-                <nav aria-label="Legal">
-                    <h4 className="text-white font-semibold mb-3">Legal</h4>
-                    <ul className="space-y-2 text-sm">
-                        <li><Link href="/privacy" className={linkCls}>Privacy policy</Link></li>
-                        <li><Link href="/terms" className={linkCls}>Terms of service</Link></li>
-                        <li><Link href="/disclaimer" className={linkCls}>Disclaimer</Link></li>
-                        <li><Link href="/privacy#ad-choices" className={linkCls}>Advertising choices</Link></li>
-                    </ul>
-                </nav>
-            </div>
-
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-10 pt-6 border-t border-gray-800">
-                <p className="text-xs text-gray-400 leading-relaxed max-w-4xl">
-                    <span className="font-semibold text-gray-300">Privacy:</span> the PDF tools process files in your browser and do not
-                    upload them to our servers. Advertising and analytics services may use cookies as explained in our{' '}
-                    <Link href="/privacy" className="underline hover:text-white">Privacy Policy</Link>.
-                </p>
-                <div className="mt-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-gray-500">
-                    <span>&copy; {new Date().getFullYear()} {SITE.name}. All rights reserved.</span>
-                    <span>PDF is a trademark of Adobe. {SITE.name} is not affiliated with or endorsed by Adobe.</span>
+                    </div>
+                </div>
+                <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-white/10 py-3 text-sm">
+                    <p className="text-slate-300">&copy; {new Date().getFullYear()} {SITE.name}</p>
+                    <nav aria-label="Legal">
+                        <ul className="flex flex-wrap gap-x-4 gap-y-0.5">
+                            {legalLinks.map(([href, label]) => <li key={href}><Link href={href} className={linkClass}>{label}</Link></li>)}
+                        </ul>
+                    </nav>
                 </div>
             </div>
         </footer>

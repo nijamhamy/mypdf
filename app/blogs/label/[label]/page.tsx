@@ -1,3 +1,4 @@
+import { SITE as siteConfig } from "@/lib/site";
 import { cache } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -8,7 +9,7 @@ import { getCanonicalLabel, getPostsByLabel } from "@/lib/blog";
 export const revalidate = 60; // must be a plain number (was 300)
 export const dynamicParams = true;
 
-const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://mypdf.site").replace(/\/$/, "");
+const SITE_URL = siteConfig.url;
 const DEFAULT_OG = `${SITE_URL}/og-image.png`;
 const MIN_LABEL_POSTS = 2; // keep in sync with sitemap.ts
 

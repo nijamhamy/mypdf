@@ -1,8 +1,9 @@
+import { SITE as siteConfig } from "@/lib/site";
 import type { Metadata } from "next";
 import Link from "next/link";
 import ContactClient from "./ContactClient";
 
-const URL_ = "https://mypdf.site/contact";
+const URL_ = `${siteConfig.url}/contact`;
 const TITLE = "Contact Us — Support, Feedback & Inquiries | MyPDF.site";
 const DESCRIPTION =
     "Contact MyPDF.site for support, bug reports, feature suggestions, or privacy inquiries. Reach our team directly at mypdfayan@gmail.com.";
@@ -38,14 +39,14 @@ const jsonLd = {
             mainEntity: {
                 "@type": "Organization",
                 name: "MyPDF.site",
-                url: "https://mypdf.site/",
+                url: `${siteConfig.url}/`,
                 email: "mypdfayan@gmail.com",
             },
         },
         {
             "@type": "BreadcrumbList",
             itemListElement: [
-                { "@type": "ListItem", position: 1, name: "Home", item: "https://mypdf.site/" },
+                { "@type": "ListItem", position: 1, name: "Home", item: `${siteConfig.url}/` },
                 { "@type": "ListItem", position: 2, name: "Contact", item: URL_ },
             ],
         },

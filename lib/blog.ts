@@ -1,3 +1,4 @@
+import { SITE as siteConfig } from "./site";
 import { cache } from "react";
 
 const API_BASE = "https://www.googleapis.com/blogger/v3/blogs";
@@ -5,7 +6,7 @@ const REVALIDATE_SECONDS = 60; // was 300: new Blogger posts appear within ~1 mi
 const MAX_PAGES = 10; // 10 x 50 = 500 posts
 const FETCH_TIMEOUT_MS = 10_000;
 
-const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://mypdf.site").replace(/\/$/, "");
+const SITE_URL = siteConfig.url;
 
 export interface Heading {
     id: string;

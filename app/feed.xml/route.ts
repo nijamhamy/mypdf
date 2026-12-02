@@ -1,8 +1,9 @@
+import { SITE as siteConfig } from "@/lib/site";
 import { getAllPosts } from '@/lib/blog';
 
 export const revalidate = 300;
 
-const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? 'https://mypdf.site').replace(/\/$/, '');
+const SITE_URL = siteConfig.url;
 
 const esc = (s: string) =>
     s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');

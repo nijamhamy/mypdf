@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { LegalLayout, LegalSection } from '@/components/LegalLayout';
 import { SITE } from '@/lib/site';
 
-const PAGE_URL = 'https://mypdf.site/terms';
+const PAGE_URL = `${SITE.url}/terms`;
 const DESCRIPTION =
     'The rules for using mypdf.site, including acceptable use, your responsibilities for your files, and limits of liability.';
 
@@ -50,14 +50,14 @@ const jsonLd = {
             url: PAGE_URL,
             description: DESCRIPTION,
             inLanguage: 'en',
-            isPartOf: { '@id': 'https://mypdf.site/#website' },
+            isPartOf: { '@id': `${SITE.url}/#website` },
             breadcrumb: { '@id': `${PAGE_URL}#breadcrumb` },
         },
         {
             '@type': 'BreadcrumbList',
             '@id': `${PAGE_URL}#breadcrumb`,
             itemListElement: [
-                { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://mypdf.site/' },
+                { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
                 { '@type': 'ListItem', position: 2, name: 'Terms of Service', item: PAGE_URL },
             ],
         },

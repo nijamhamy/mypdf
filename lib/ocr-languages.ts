@@ -1,0 +1,16 @@
+export const OCR_LANGUAGES: { code: string; label: string }[] = [
+    { code: "eng", label: "English" }, { code: "ara", label: "Arabic" }, { code: "tam", label: "Tamil" },
+    { code: "urd", label: "Urdu" }, { code: "fas", label: "Persian (Farsi)" }, { code: "heb", label: "Hebrew" },
+    { code: "hin", label: "Hindi" }, { code: "ben", label: "Bengali" }, { code: "tel", label: "Telugu" },
+    { code: "kan", label: "Kannada" }, { code: "mal", label: "Malayalam" }, { code: "guj", label: "Gujarati" },
+    { code: "pan", label: "Punjabi" }, { code: "mar", label: "Marathi" }, { code: "nep", label: "Nepali" },
+    { code: "sin", label: "Sinhala" }, { code: "tha", label: "Thai" }, { code: "vie", label: "Vietnamese" },
+    { code: "ind", label: "Indonesian" }, { code: "msa", label: "Malay" }, { code: "chi_sim", label: "Chinese (Simplified)" },
+    { code: "chi_tra", label: "Chinese (Traditional)" }, { code: "jpn", label: "Japanese" }, { code: "kor", label: "Korean" },
+    { code: "rus", label: "Russian" }, { code: "ukr", label: "Ukrainian" }, { code: "ell", label: "Greek" },
+    { code: "tur", label: "Turkish" }, { code: "fra", label: "French" }, { code: "deu", label: "German" },
+    { code: "spa", label: "Spanish" }, { code: "por", label: "Portuguese" }, { code: "ita", label: "Italian" },
+    { code: "nld", label: "Dutch" }, { code: "pol", label: "Polish" }, { code: "swe", label: "Swedish" },
+    { code: "ces", label: "Czech" }, { code: "ron", label: "Romanian" }, { code: "hun", label: "Hungarian" },
+    { code: "fin", label: "Finnish" },
+];

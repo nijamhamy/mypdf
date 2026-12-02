@@ -1,8 +1,9 @@
+import { SITE as siteConfig } from "@/lib/site";
 import type { Metadata } from "next";
 import Link from "next/link";
 import MergePdfClient from "./MergePdfClient";
 
-const SITE = "https://mypdf.site";
+const SITE = siteConfig.url;
 const SLUG = "merge-pdf";
 const PAGE_URL = `${SITE}/${SLUG}`;
 const TITLE = "Merge PDF Files Online: Combine and Reorder | MyPDF.site"; // 56 chars
@@ -148,6 +149,12 @@ export default function Page() {
                         <li>Type a name for the output file and check the selected-page count on the Merge button.</li>
                         <li>Select Merge, download the PDF, and open it to check the order.</li>
                     </ol>
+
+                    <section className="mt-8 rounded-xl border border-gray-200 bg-gray-50 p-4 sm:p-6">
+                        <h2 className="text-xl font-bold text-gray-900">Combine a signed application with selected attachments</h2>
+                        <p className="mt-3 leading-relaxed">Add a two-page signed application, an eight-page transcript and a one-page receipt. Leave the application and receipt selections blank and enter 2-4, 7 for the transcript. Put the application first, the transcript second and the receipt last.</p>
+                        <p className="mt-3 leading-relaxed">The download should contain seven pages. Check that the receipt is page 7 and that the transcript excerpts appear in their original order.</p>
+                    </section>
 
                     <h2 className="mt-8 text-2xl font-bold text-gray-900">Choosing the order and the pages</h2>
                     <p className="mt-3 leading-relaxed">

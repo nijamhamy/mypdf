@@ -1,8 +1,9 @@
+import { SITE as siteConfig } from "@/lib/site";
 import type { Metadata } from "next";
 import Link from "next/link";
 import WatermarkPdfClient from "./WatermarkPdfClient";
 
-const SITE = "https://mypdf.site";
+const SITE = siteConfig.url;
 const SLUG = "watermark-pdf";
 const PAGE_URL = `${SITE}/${SLUG}`;
 // 55 characters including " | MyPDF.site"
@@ -152,6 +153,12 @@ export default function WatermarkPdfPage() {
                         <li>Pick all, odd, even or custom pages and check the preview.</li>
                         <li>Name the file, press Add watermark and check the download.</li>
                     </ol>
+
+                    <section className="mt-8 rounded-xl border border-gray-200 bg-gray-50 p-4 sm:p-6">
+                        <h2 className="text-xl font-bold text-gray-900">Mark an unapproved document as a draft</h2>
+                        <p className="mt-3 leading-relaxed">Apply a text watermark reading DRAFT to all pages of the review copy. Start with low opacity and preview a page with dense text before saving.</p>
+                        <p className="mt-3 leading-relaxed">Open the exported PDF and check both a mostly blank page and a page with a chart. Increase the contrast if the watermark disappears over the chart, and keep the unstamped original for final release.</p>
+                    </section>
 
                     <h2 className="mt-10 text-2xl font-bold text-gray-900">Options and Defaults</h2>
                     <div className="mt-4 overflow-x-auto">

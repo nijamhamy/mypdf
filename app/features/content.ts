@@ -63,12 +63,20 @@ export const CORE_FEATURES: Feature[] = [
     {
         icon: Wallet, bg: 'bg-teal-50', fg: 'text-teal-600',
         title: 'Free to use',
-        text: 'The tools are free. There are no watermarks added by us, no page limits that we impose, and no sign-up wall. The site is supported by voluntary donations and advertising, never by locking features.',
+        text: 'The tools are free to use without an account or an automatic watermark. Check the limits on each tool page before starting a large batch.',
     },
 ];
 
 
 export const CHOOSER: Chooser[] = [
+    { goal: 'Create and place a signature on a PDF', tool: 'PDF Signer & E-Signature Maker', href: '/sign-pdf', note: 'Draw, type or upload a signature, then position it on the page.' },
+    { goal: 'Read text from scanned PDFs or photos', tool: 'PDF & Image OCR', href: '/ocr-pdf-image', note: 'Review extracted text and save TXT or a searchable PDF.' },
+    { goal: 'Make a filled PDF form non-interactive', tool: 'Flatten PDF', href: '/flatten-pdf', note: 'Flatten form fields or make an image-only copy of visible pages.' },
+    { goal: 'Create a resume for an online application', tool: 'ATS-Friendly Resume & CV Builder', href: '/resume-cv-builder', note: 'Use a single-column template and export a selectable-text PDF.' },
+    { goal: 'Bill a customer for products or services', tool: 'Invoice Maker', href: '/invoice-maker', note: 'Set a currency, item prices, discounts and tax, then download the invoice.' },
+    { goal: 'Create a scannable link or contact card', tool: 'QR Code Generator', href: '/qr-code-generator', note: 'Choose the content, customize the QR code and check the scan.' },
+    { goal: 'Design a printable award or certificate', tool: 'Certificate Maker', href: '/certificate-maker', note: 'Choose a portrait or landscape template, edit its layers, and export it.' },
+    { goal: 'Clean up photos of paper documents', tool: 'PaperLuma Scan', href: '/paperluma-scan', note: 'Detect paper edges, filter a batch and save as A4 PDF.' },
     { goal: 'Combine several PDFs into one', tool: 'Merge PDF', href: '/merge-pdf', note: 'Reorder files and pick pages from each.' },
     { goal: 'Take a few pages out, or delete pages', tool: 'Split PDF', href: '/split-pdf', note: 'Extract, delete, split by ranges or every N pages.' },
     { goal: 'Fix sideways or upside-down scans', tool: 'Rotate PDF', href: '/rotate-pdf', note: 'Rotate single pages, odd or even pages, or all pages.' },
@@ -87,6 +95,70 @@ export const CHOOSER: Chooser[] = [
 
 
 export const TOOLS: Tool[] = [
+    {
+        name: 'PDF Signer & E-Signature Maker', href: '/sign-pdf', icon: Pencil, bg: 'bg-red-50', fg: 'text-red-700',
+        tagline: 'Create a signature and place it on a PDF.',
+        description: 'Draw, type or upload a signature and adjust its size and position directly on a page preview.',
+        features: ['Transparent PNG and standalone PDF export', 'Adjustable background removal for signature photos', 'Drag, resize and copy marks to multiple pages'],
+        bestFor: 'Adding a visible signature to PDF forms or documents you are authorized to sign.',
+        limits: 'Adds a visible mark without a cryptographic signature certificate or audit trail.',
+    },
+    {
+        name: 'PDF & Image OCR', href: '/ocr-pdf-image', icon: FileText, bg: 'bg-red-50', fg: 'text-red-700',
+        tagline: 'Extract text from a scan and make it searchable.',
+        description: 'Choose a document language and use OCR on scanned PDFs and photos in your browser.',
+        features: ['40 languages and bilingual OCR with English', 'Manual rotation, page ranges and contrast adjustment', 'Editable review, TXT export and searchable PDF'],
+        bestFor: 'Printed pages that were scanned or photographed.',
+        limits: 'Recognition depends on scan quality and language. Text corrections apply to the text files and copied text.',
+    },
+    {
+        name: 'Flatten PDF', href: '/flatten-pdf', icon: Layers, bg: 'bg-red-50', fg: 'text-red-700',
+        tagline: 'Make filled form values part of the PDF page.',
+        description: 'Flatten interactive form fields or render visible pages and annotations into a new PDF.',
+        features: ['Form mode retains selectable page text', 'Image-only mode offers PNG or JPEG and configurable DPI', 'Batch processing and ZIP download'],
+        bestFor: 'Completed forms and visual copies for document submission.',
+        limits: 'Flattening does not prevent later edits in a PDF editor or preserve digital signature validation in image-only copies.',
+    },
+    {
+        name: 'ATS-Friendly Resume & CV Builder', href: '/resume-cv-builder', icon: FileText, bg: 'bg-red-50', fg: 'text-red-700',
+        tagline: 'Design a readable resume and download it as a PDF.',
+        description: 'Choose one of 50 single-column designs. Organize your experience, education and skills in standard sections.',
+        features: ['Selectable PDF text and plain-text export', 'Editable local projects and optional photo', 'Live preview and reorderable sections'],
+        bestFor: 'Job seekers preparing resumes and CVs for online applications.',
+        limits: 'Recruiting systems interpret files differently. Photos are optional and off by default.',
+    },
+    {
+        name: 'Invoice Maker', href: '/invoice-maker', icon: Receipt, bg: 'bg-red-50', fg: 'text-red-700',
+        tagline: 'Make a business invoice with automatic totals.',
+        description: 'Enter your business details, add line items and calculate tax, discounts, shipping and any balance due.',
+        features: ['Multiple currencies, custom tax rates and tax-inclusive prices', 'Item and invoice discounts, shipping and partial payments', 'Business logo, editable projects and PDF or PNG export'],
+        bestFor: 'Freelancers, service businesses and shops that need a printable invoice.',
+        limits: 'The editor calculates the rates and adjustments you enter. Currency selection changes display and rounding.',
+    },
+    {
+        name: 'QR Code Generator', href: '/qr-code-generator', icon: BadgeCheck, bg: 'bg-red-50', fg: 'text-red-700',
+        tagline: 'Create and scan-check a custom QR code.',
+        description: 'Encode links, social profiles, contact cards, locations and more in your browser.',
+        features: ['11 content types', 'Built-in icons and custom logos', 'PNG and vector SVG export'],
+        bestFor: 'Business cards, posters, event flyers and documents.',
+        limits: 'Generated codes contain the entered data or address. Changing the encoded data requires a new code.',
+    },
+    {
+        name: 'Certificate Maker', href: '/certificate-maker', icon: BadgeCheck, bg: 'bg-red-50', fg: 'text-red-700',
+        tagline: 'Make a certificate from an editable template or blank page.',
+        description: 'Choose from 50 portrait and landscape templates. Edit text, shapes, and image layers, then save an editable project or export your design.',
+        features: ['Multilingual typography and right-to-left text', 'Custom colors, shapes, images, position and opacity', 'Local projects, SVG, PNG and browser PDF export'],
+        bestFor: 'Workshop awards, school achievements, and certificates of appreciation.',
+        limits: 'A4 and US Letter. Uploaded raster images retain their image resolution, and uncommon glyphs depend on available fonts.',
+    },
+    {
+        name: 'PaperLuma Scan', href: '/paperluma-scan', icon: Camera, bg: 'bg-red-50', fg: 'text-red-700',
+        tagline: 'Turn photos of paper documents into clean PDF scans.',
+        description: 'Pick photos from your camera roll, straighten the paper and apply the same filter to multiple pages.',
+        features: ['Automatic paper detection with adjustable crop corners', 'Nine filters, brightness and contrast', 'Draw a signature and export to A4'],
+        bestFor: 'Receipts, worksheets and other documents captured with a phone.',
+        limits: 'Up to 250 supported photos per batch. Output pages contain images and large exports depend on device memory.',
+    },
     {
         name: 'Merge PDF', href: '/merge-pdf', icon: Files, bg: 'bg-red-50', fg: 'text-red-600',
         tagline: 'Combine several PDFs into one document.',

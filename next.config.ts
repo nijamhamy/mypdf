@@ -1,6 +1,7 @@
+import { SITE as siteConfig } from "./lib/site";
 import type { NextConfig } from 'next';
 
-const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? 'https://mypdf.site').replace(/\/$/, '');
+const siteUrl = siteConfig.url;
 const siteHost = new URL(siteUrl).hostname;
 const isLocal = siteHost === 'localhost' || siteHost.startsWith('127.');
 

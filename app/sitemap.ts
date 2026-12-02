@@ -1,3 +1,4 @@
+﻿import { SITE as siteConfig } from "@/lib/site";
 import type { MetadataRoute } from 'next';
 import { TOOLS } from '@/lib/tools';
 import { getAllPosts, getAllLabels } from '@/lib/blog';
@@ -6,7 +7,7 @@ import { getAllPosts, getAllLabels } from '@/lib/blog';
 export const revalidate = 300;
 
 
-const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? 'https://mypdf.site').replace(/\/$/, '');
+const SITE_URL = siteConfig.url;
 
 
 // Update a date only when that page's content really changes
@@ -16,18 +17,27 @@ const PAGE_DATES: Record<string, string> = {
     '/pdf-converter': '2026-11-22',
     '/features': '2026-11-22',
     '/feedback': '2026-11-22',
+    '/support-project': '2026-12-02',
     '/faq': '2026-10-09',
-    '/merge-pdf': '2026-11-22',
-    '/split-pdf': '2026-11-22',
-    '/rotate-pdf': '2026-11-22',
-    '/compress-pdf': '2026-11-22',
-    '/edit-pdf': '2026-11-22',
-    '/page-numbers': '2026-11-22',
-    '/watermark-pdf': '2026-11-22',
-    '/pdf-to-jpg': '2026-11-22',
-    '/jpg-to-pdf': '2026-11-22',
-    '/pdf-to-word': '2026-11-22',
-    '/image-sheet': '2026-11-22',
+    '/merge-pdf': '2026-12-02',
+    '/split-pdf': '2026-12-02',
+    '/rotate-pdf': '2026-12-02',
+    '/compress-pdf': '2026-12-02',
+    '/edit-pdf': '2026-12-02',
+    '/page-numbers': '2026-12-02',
+    '/watermark-pdf': '2026-12-02',
+    '/pdf-to-jpg': '2026-12-02',
+    '/jpg-to-pdf': '2026-12-02',
+    '/pdf-to-word': '2026-12-02',
+    '/image-sheet': '2026-12-02',
+    '/paperluma-scan': '2026-12-02',
+    '/certificate-maker': '2026-12-02',
+    '/qr-code-generator': '2026-12-02',
+    '/invoice-maker': '2026-12-02',
+    '/resume-cv-builder': '2026-12-02',
+    '/flatten-pdf': '2026-12-02',
+    '/ocr-pdf-image': '2026-12-02',
+    '/sign-pdf': '2026-12-02',
 };
 
 

@@ -1,8 +1,9 @@
+import { SITE as siteConfig } from "@/lib/site";
 import type { Metadata } from "next";
 import Link from "next/link";
 import PdfToWordClient from "./PdfToWordClient";
 
-const SITE = "https://mypdf.site";
+const SITE = siteConfig.url;
 const SLUG = "pdf-to-word";
 const PAGE_URL = `${SITE}/${SLUG}`;
 const TITLE = "PDF to Word Converter: Editable Text and OCR | MyPDF.site"; // 57 chars
@@ -148,6 +149,12 @@ export default function Page() {
             <li>Review the settings, type an output name and select Convert.</li>
             <li>Open the DOCX and compare it with the PDF before you rely on it.</li>
           </ol>
+
+          <section className="mt-8 rounded-xl border border-gray-200 bg-gray-50 p-4 sm:p-6">
+              <h2 className="text-xl font-bold text-gray-900">Recover an editable paragraph from a scanned letter</h2>
+              <p className="mt-3 leading-relaxed">If you cannot select text in the original, choose Scanned PDF (OCR) and select the language used in the letter. Open the DOCX and compare names, dates and amounts with the scan.</p>
+              <p className="mt-3 leading-relaxed">If you only need a visually faithful copy inside Word, choose Page images. That keeps the scan as a page image.</p>
+          </section>
 
           <h2 className="mt-8 text-2xl font-bold text-gray-900">Choosing a conversion method</h2>
           <p className="mt-3 leading-relaxed">

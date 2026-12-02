@@ -1,3 +1,4 @@
+import { SITE as siteConfig } from "@/lib/site";
 import type { Metadata } from "next";
 import type { ElementType } from "react";
 import Link from "next/link";
@@ -12,7 +13,7 @@ import {
 import { SITE } from "@/lib/site";
 
 
-const SITE_URL = "https://mypdf.site";
+const SITE_URL = siteConfig.url;
 const SLUG = "features";
 const PAGE_URL = `${SITE_URL}/${SLUG}`;
 // 57 characters including " | MyPDF.site"

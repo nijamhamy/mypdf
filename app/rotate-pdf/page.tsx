@@ -1,8 +1,9 @@
+import { SITE as siteConfig } from "@/lib/site";
 import type { Metadata } from "next";
 import Link from "next/link";
 import RotatePdfClient from "./RotatePdfClient";
 
-const SITE = "https://mypdf.site";
+const SITE = siteConfig.url;
 const SLUG = "rotate-pdf";
 const PAGE_URL = `${SITE}/${SLUG}`;
 // 56 characters including " | MyPDF.site"
@@ -152,6 +153,12 @@ export default function RotatePdfPage() {
                         <li>Check the counts line showing rotated, removed and final pages.</li>
                         <li>Apply the changes, then open the downloaded file to check it.</li>
                     </ol>
+
+                    <section className="mt-8 rounded-xl border border-gray-200 bg-gray-50 p-4 sm:p-6">
+                        <h2 className="text-xl font-bold text-gray-900">Fix a single sideways scan in an otherwise upright file</h2>
+                        <p className="mt-3 leading-relaxed">In a six-page scan with page 4 sideways, rotate the thumbnail for page 4 only. If page 6 is an unwanted blank scan, remove it before exporting.</p>
+                        <p className="mt-3 leading-relaxed">Open the five-page download and check page 4 at normal reading size. Leave landscape drawings in their original orientation if their labels already read correctly.</p>
+                    </section>
 
                     <h2 className="mt-10 text-2xl font-bold text-gray-900">What Each Control Does</h2>
                     <div className="mt-4 overflow-x-auto">

@@ -1,8 +1,9 @@
+import { SITE as siteConfig } from "@/lib/site";
 import type { Metadata } from "next";
 import Link from "next/link";
 import AddPageNumbersClient from "./AddPageNumbersClient";
 
-const SITE = "https://mypdf.site";
+const SITE = siteConfig.url;
 const SLUG = "page-numbers";
 const PAGE_URL = `${SITE}/${SLUG}`;
 // 54 characters including " | MyPDF.site"
@@ -152,6 +153,12 @@ export default function PageNumbersPage() {
                         <li>Adjust font, size, margin and color while watching the preview.</li>
                         <li>Name the file, click Add Page Numbers and check the download.</li>
                     </ol>
+
+                    <section className="mt-8 rounded-xl border border-gray-200 bg-gray-50 p-4 sm:p-6">
+                        <h2 className="text-xl font-bold text-gray-900">Number a report after its cover and contents pages</h2>
+                        <p className="mt-3 leading-relaxed">For a 12-page report where the body starts on physical page 3, select pages 3?12 and start at 1. Choose a position away from the report?s existing footer.</p>
+                        <p className="mt-3 leading-relaxed">Check that the first body page displays 1 and the last displays 10. Update the contents page separately if its references use the original numbering.</p>
+                    </section>
 
                     <h2 className="mt-10 text-2xl font-bold text-gray-900">Options and Defaults</h2>
                     <div className="mt-4 overflow-x-auto">

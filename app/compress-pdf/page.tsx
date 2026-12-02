@@ -1,8 +1,9 @@
+import { SITE as siteConfig } from "@/lib/site";
 import type { Metadata } from "next";
 import Link from "next/link";
 import CompressPdfClient from "./CompressPdfClient";
 
-const SITE = "https://mypdf.site";
+const SITE = siteConfig.url;
 const SLUG = "compress-pdf";
 const PAGE_URL = `${SITE}/${SLUG}`;
 // 51 characters including " | MyPDF.site"
@@ -152,6 +153,12 @@ export default function CompressPdfPage() {
             <li>Press Compress PDF and watch the progress label and cancel button.</li>
             <li>Compare the sizes, then download the file and check it.</li>
           </ol>
+
+          <section className="mt-8 rounded-xl border border-gray-200 bg-gray-50 p-4 sm:p-6">
+              <h2 className="text-xl font-bold text-gray-900">Fit a scanned application under a 5 MB upload cap</h2>
+              <p className="mt-3 leading-relaxed">For a 12 MB scan, try a target of 4.8 MB to leave some room for the portal?s size calculation. Review the output size before uploading, since a target may be out of reach at acceptable quality.</p>
+              <p className="mt-3 leading-relaxed">Zoom into the smallest text and any identification numbers in the compressed copy. If it remains too large and the portal accepts multiple files, split the application into separately labeled PDFs.</p>
+          </section>
 
           <h2 className="mt-10 text-2xl font-bold text-gray-900">The Three Modes</h2>
           <div className="mt-4 overflow-x-auto">
