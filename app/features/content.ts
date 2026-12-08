@@ -1,7 +1,7 @@
 import {
     Files, Scissors, RotateCw, Stamp, Hash, Image as ImageIcon, FileText, Minimize2, FileOutput, Type, LayoutGrid,
     ShieldCheck, Zap, Cpu, Smartphone, Wallet, Layers, Languages, Pencil, BadgeCheck,
-    GraduationCap, Briefcase, Scale, Camera, Receipt, Users,
+    GraduationCap, Briefcase, Scale, Camera, Receipt, Users, Contrast,
     type LucideIcon,
 } from 'lucide-react';
 
@@ -69,6 +69,7 @@ export const CORE_FEATURES: Feature[] = [
 
 
 export const CHOOSER: Chooser[] = [
+    { goal: 'Convert a color PDF book or images to clean black & white', tool: 'Black & White PDF & Image Converter', href: '/black-white-pdf', note: 'Crisp 1-bit print B&W, enhanced grayscale, or instant vector grayscale with live preview.' },
     { goal: 'Create and place a signature on a PDF', tool: 'PDF Signer & E-Signature Maker', href: '/sign-pdf', note: 'Draw, type or upload a signature, then position it on the page.' },
     { goal: 'Read text from scanned PDFs or photos', tool: 'PDF & Image OCR', href: '/ocr-pdf-image', note: 'Review extracted text and save TXT or a searchable PDF.' },
     { goal: 'Make a filled PDF form non-interactive', tool: 'Flatten PDF', href: '/flatten-pdf', note: 'Flatten form fields or make an image-only copy of visible pages.' },
@@ -95,6 +96,14 @@ export const CHOOSER: Chooser[] = [
 
 
 export const TOOLS: Tool[] = [
+    {
+        name: 'Black & White PDF & Image Converter', href: '/black-white-pdf', icon: Contrast, bg: 'bg-red-50', fg: 'text-red-700',
+        tagline: 'Turn color PDF books and images into crisp print-ready black & white.',
+        description: 'Convert 100–150+ page color PDFs and images using adaptive 1-bit B&W, enhanced grayscale, or instant vector grayscale.',
+        features: ['Adaptive text sharpening and colored background removal', 'Auto photo halftone detection and despeckle cleanup', 'Live Before/After split preview, 200–600 DPI, and batch ZIP export'],
+        bestFor: 'Printing color textbooks, notes, and scanned books cleanly in black & white.',
+        limits: 'Raster 1-bit B&W and Enhanced Grayscale create image-based pages; use Vector Grayscale when you need selectable text.',
+    },
     {
         name: 'PDF Signer & E-Signature Maker', href: '/sign-pdf', icon: Pencil, bg: 'bg-red-50', fg: 'text-red-700',
         tagline: 'Create a signature and place it on a PDF.',
@@ -562,6 +571,7 @@ export const PRIVACY_POINTS: string[] = [
 
 
 export const SUPPORTED: { tool: string; input: string; output: string }[] = [
+    { tool: 'Black & White PDF & Image Converter', input: 'PDF (including 150+ page books), JPG, PNG, WebP, BMP, AVIF', output: 'Black & White PDF, PNG/JPG images, or ZIP' },
     { tool: 'Merge PDF', input: 'PDF', output: 'PDF' },
     { tool: 'Split PDF', input: 'PDF', output: 'PDF, or ZIP of PDFs' },
     { tool: 'Rotate PDF', input: 'PDF', output: 'PDF' },

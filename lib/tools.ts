@@ -17,6 +17,7 @@ import {
   Layers3,
   ScanText,
   PenLine,
+  Contrast,
   type LucideIcon,
 } from "lucide-react";
 
@@ -60,6 +61,55 @@ export const CATEGORY_LABELS: Record<ToolCategory, string> = {
 };
 
 export const TOOLS: ToolInfo[] = [
+  {
+    id: "black-white-pdf",
+    title: "Black & White PDF & Image Converter",
+    href: "/black-white-pdf",
+    category: "convert",
+    short: "Convert color PDF books (150+ pages) and images into crisp, print-ready black & white or grayscale.",
+    points: [
+      "Clean 1-bit B&W with adaptive text sharpening and colored background removal",
+      "Handles large 100–150+ page PDF books and batch images privately in your browser",
+      "Live Before/After split preview, photo halftone, Enhanced Grayscale & Vector Grayscale",
+    ],
+    keywords: [
+      "convert color PDF to black and white",
+      "PDF to black and white",
+      "grayscale PDF converter",
+      "color book PDF to black and white",
+      "image to black and white",
+      "print ready B&W PDF",
+    ],
+    icon: Contrast,
+    iconColor: "text-red-700",
+    cardBg: "bg-red-50 border-red-200",
+    badge: "New",
+    seoTitle: "Black & White PDF & Image Converter – Clean Print-Ready B&W",
+    seoDescription:
+      "Convert color PDF books (100–150+ pages) and images to crisp black and white or enhanced grayscale. Remove tinted backgrounds, keep text razor-sharp, and preview live in your browser.",
+    faqs: [
+      {
+        q: "Can it handle a large 100 to 150 page color PDF book?",
+        a: "Yes. Pages are processed one at a time to keep browser memory low, with a live progress bar and cancel support. For 150+ page books, Clean Black & White at 200–300 DPI or Fast Vector Grayscale gives the best speed and file size.",
+      },
+      {
+        q: "Which mode gives the cleanest text for printing?",
+        a: "Choose Clean Black & White (1-bit) with 300 DPI or 400 DPI. It uses adaptive local thresholding to make colored text solid black, turns tinted backgrounds and shadows pure white, and automatically halftones photos so they stay clear.",
+      },
+      {
+        q: "Can I keep text selectable in the black & white PDF?",
+        a: "Yes. Choose Vector Grayscale (Instant) for digital PDFs. It converts colors to grayscale without rasterizing pages, keeping all fonts selectable and razor-sharp at any zoom.",
+      },
+      {
+        q: "Can I convert multiple color images to black & white or combine them into a PDF?",
+        a: "Yes. Upload JPG, PNG, WebP, BMP, or AVIF images and choose either separate black & white images (with ZIP download) or combine all converted images into a single black & white PDF.",
+      },
+      {
+        q: "Are my PDF books or images uploaded to a server?",
+        a: "No. All processing happens locally inside your browser on your own device.",
+      },
+    ],
+  },
   {
     id: "sign-pdf",
     title: "PDF Signer & E-Signature Maker",

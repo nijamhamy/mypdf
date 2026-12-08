@@ -38,6 +38,7 @@ const PAGE_DATES: Record<string, string> = {
     '/flatten-pdf': '2026-12-02',
     '/ocr-pdf-image': '2026-12-02',
     '/sign-pdf': '2026-12-02',
+    '/black-white-pdf': '2026-12-08',
 };
 
 

@@ -5,7 +5,7 @@ export const TOOL_GROUPS = [
     { id: "organize", label: "Organize PDFs", icon: Files, color: "bg-rose-100 text-rose-800", border: "border-rose-200",
         ids: ["merge-pdf", "split-pdf", "compress-pdf", "rotate-pdf", "page-numbers"] },
     { id: "convert", label: "Convert files", icon: ArrowRightLeft, color: "bg-blue-100 text-blue-800", border: "border-blue-200",
-        ids: ["pdf-to-word", "jpg-to-pdf", "pdf-to-jpg"] },
+        ids: ["black-white-pdf", "pdf-to-word", "jpg-to-pdf", "pdf-to-jpg"] },
     { id: "edit", label: "Edit & sign", icon: PenLine, color: "bg-violet-100 text-violet-800", border: "border-violet-200",
         ids: ["edit-pdf", "sign-pdf", "watermark-pdf", "flatten-pdf"] },
     { id: "scan", label: "Scan & OCR", icon: ScanText, color: "bg-teal-100 text-teal-800", border: "border-teal-200",
@@ -21,6 +21,7 @@ const assigned = new Set<string>(TOOL_GROUPS.flatMap(({ ids }) => [...ids]));
 const unassigned = TOOLS.filter(({ id }) => !assigned.has(id));
 
 const aliases: Record<string, string> = {
+    "black-white-pdf": "bw black white grayscale greyscale monochrome color book print ink கருப்பு வெள்ளை",
     "merge-pdf": "combine join together ஒன்றிணை",
     "split-pdf": "extract separate remove pages பிரி",
     "compress-pdf": "reduce size smaller shrink MB சுருக்கு",
