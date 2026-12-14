@@ -18,14 +18,16 @@ export const metadata: Metadata = {
     title: TITLE,
     description: DESCRIPTION,
     url: PAGE_URL,
-    siteName: "MyPDF",
+    siteName: "mypdf.site",
     type: "website",
     locale: "en_US",
+        images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "mypdf.site" }],
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
     title: TITLE,
     description: DESCRIPTION,
+        images: ["/og-image.png"],
   },
 };
 

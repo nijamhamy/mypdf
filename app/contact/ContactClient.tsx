@@ -4,7 +4,7 @@ import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { Mail, Send, MapPin, CheckCircle2, Loader2, ShieldCheck, Clock } from 'lucide-react';
 
-export default function ContactClient({ children }: { children?: ReactNode }) {
+export default function ContactClient({ children, bottomContent }: { children?: ReactNode; bottomContent?: ReactNode }) {
     const [name, setName] = useState('');
     const [email, setEmail] = useState('');
     const [subject, setSubject] = useState('General Question');
@@ -196,6 +196,7 @@ export default function ContactClient({ children }: { children?: ReactNode }) {
                         )}
                     </div>
                 </div>
+                {bottomContent}
             </div>
         </main>
     );

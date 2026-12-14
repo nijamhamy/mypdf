@@ -1,33 +1,39 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { HelpCircle, ArrowRight } from 'lucide-react';
+import { TOOLS } from '@/lib/tools';
 import FaqClient from './FaqClient';
 import { FAQ_ITEMS } from './faq-data';
 
 
 
 export const metadata: Metadata = {
-    title: 'Frequently Asked Questions | mypdf.site',
+    title: 'Frequently Asked Questions',
     description:
         'Answers about mypdf.site: privacy, file limits, merging, splitting, rotating, compressing, watermarking, page numbers, editing PDFs, printable photo sheets, PDF to Word with OCR, and converting between PDF and images. Search and browse by topic.',
     alternates: { canonical: '/faq' },
+    openGraph: {
+        title: 'Frequently Asked Questions | mypdf.site',
+        description:
+            'Answers about mypdf.site: privacy, file limits, and how every browser-based PDF and image tool works.',
+        url: 'https://mypdf.site/faq',
+        siteName: 'mypdf.site',
+        type: 'website',
+        locale: 'en_US',
+        images: [{ url: '/og-image.png', width: 1200, height: 630, alt: 'mypdf.site FAQ' }],
+    },
+    twitter: {
+        card: 'summary_large_image',
+        title: 'Frequently Asked Questions | mypdf.site',
+        description:
+            'Answers about mypdf.site: privacy, file limits, and how every browser-based PDF and image tool works.',
+        images: ['/og-image.png'],
+    },
 };
 
 
 
-const TOOL_LINKS: { href: string; label: string }[] = [
-    { href: '/merge-pdf', label: 'Merge PDF' },
-    { href: '/split-pdf', label: 'Split PDF' },
-    { href: '/rotate-pdf', label: 'Rotate PDF' },
-    { href: '/compress-pdf', label: 'Compress PDF' },
-    { href: '/watermark-pdf', label: 'Add Watermark' },
-    { href: '/page-numbers', label: 'Add Page Numbers' },
-    { href: '/edit-pdf', label: 'Edit PDF' },
-    { href: '/image-sheet', label: 'Image Sheet Maker' },
-    { href: '/jpg-to-pdf', label: 'JPG to PDF' },
-    { href: '/pdf-to-jpg', label: 'PDF to JPG' },
-    { href: '/pdf-to-word', label: 'PDF to Word' },
-];
+const TOOL_LINKS = TOOLS.map((tool) => ({ href: tool.href, label: tool.title }));
 
 
 

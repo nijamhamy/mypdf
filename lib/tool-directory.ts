@@ -1,17 +1,19 @@
-import { ArrowRightLeft, Files, LayoutTemplate, PenLine, ScanText } from "lucide-react";
+import { ArrowRightLeft, Braces, Files, LayoutTemplate, PenLine, ScanText } from "lucide-react";
 import { TOOLS } from "./tools";
 
 export const TOOL_GROUPS = [
     { id: "organize", label: "Organize PDFs", icon: Files, color: "bg-rose-100 text-rose-800", border: "border-rose-200",
-        ids: ["merge-pdf", "split-pdf", "compress-pdf", "rotate-pdf", "page-numbers"] },
+        ids: ["merge-pdf", "split-pdf", "compress-pdf", "rotate-pdf", "page-numbers", "crop-pdf", "booklet-nup-pdf"] },
     { id: "convert", label: "Convert files", icon: ArrowRightLeft, color: "bg-blue-100 text-blue-800", border: "border-blue-200",
-        ids: ["black-white-pdf", "pdf-to-word", "jpg-to-pdf", "pdf-to-jpg"] },
+        ids: ["black-white-pdf", "dark-mode-pdf", "pdf-to-word", "jpg-to-pdf", "pdf-to-jpg"] },
     { id: "edit", label: "Edit & sign", icon: PenLine, color: "bg-violet-100 text-violet-800", border: "border-violet-200",
-        ids: ["edit-pdf", "sign-pdf", "watermark-pdf", "flatten-pdf"] },
+        ids: ["edit-pdf", "sign-pdf", "redact-pdf", "compare-pdf", "watermark-pdf", "flatten-pdf"] },
     { id: "scan", label: "Scan & OCR", icon: ScanText, color: "bg-teal-100 text-teal-800", border: "border-teal-200",
         ids: ["paperluma-scan", "ocr-pdf-image"] },
     { id: "create", label: "Create documents", icon: LayoutTemplate, color: "bg-amber-100 text-amber-900", border: "border-amber-200",
         ids: ["invoice-maker", "resume-cv-builder", "certificate-maker", "qr-code-generator", "image-sheet"] },
+    { id: "developer", label: "Developer tools", icon: Braces, color: "bg-emerald-100 text-emerald-800", border: "border-emerald-200",
+        ids: ["json-formatter", "markdown-to-pdf"] },
 ] as const;
 
 export type DirectoryGroup = typeof TOOL_GROUPS[number]["id"];
@@ -21,6 +23,13 @@ const assigned = new Set<string>(TOOL_GROUPS.flatMap(({ ids }) => [...ids]));
 const unassigned = TOOLS.filter(({ id }) => !assigned.has(id));
 
 const aliases: Record<string, string> = {
+    "dark-mode-pdf": "dark mode invert night reading oled black sepia eye friendly study",
+    "redact-pdf": "redact blackout censor hide sensitive bank account mask permanent",
+    "compare-pdf": "compare diff difference contract side by side visual text changes",
+    "crop-pdf": "crop trim whitespace margins borders kindle tablet",
+    "booklet-nup-pdf": "booklet n-up 2-up 4-up 6-up 9-up saddle stitch fold print multiple pages per sheet",
+    "markdown-to-pdf": "markdown md readme chatgpt gemini notes html to pdf",
+    "json-formatter": "json jason formatter beautify minify validate lint repair diff compare tree yaml csv xml typescript schema jsonpath developer api",
     "black-white-pdf": "bw black white grayscale greyscale monochrome color book print ink கருப்பு வெள்ளை",
     "merge-pdf": "combine join together ஒன்றிணை",
     "split-pdf": "extract separate remove pages பிரி",

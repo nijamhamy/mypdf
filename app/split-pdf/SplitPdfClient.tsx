@@ -457,8 +457,27 @@ export default function SplitPdfClient({ children }: { children?: ReactNode }) {
                                                 aria-describedby={pageRangeInvalid ? "page-range-error" : undefined}
                                                 className={`${inputCls} w-full sm:w-52 ${pageRangeInvalid ? "border-red-500" : "border-gray-300"}`}
                                             />
-                                            <button type="button" onClick={() => setAll(true)} className="rounded-lg border bg-white px-3 py-2 text-xs hover:bg-gray-100">Select all</button>
-                                            <button type="button" onClick={() => setAll(false)} className="rounded-lg border bg-white px-3 py-2 text-xs hover:bg-gray-100">Clear selection</button>
+                                            <button type="button" onClick={() => setAll(true)} className="rounded-lg border bg-white px-3 py-2 text-xs hover:bg-gray-100">All</button>
+                                            <button type="button" onClick={() => setAll(false)} className="rounded-lg border bg-white px-3 py-2 text-xs hover:bg-gray-100">None</button>
+                                            <button type="button" onClick={() => {
+                                                const next = selected.map((_, idx) => idx % 2 === 0);
+                                                setSelected(next); setPageRange(selectedToRange(next));
+                                            }} className="rounded-lg border bg-white px-3 py-2 text-xs hover:bg-gray-100">Odd</button>
+                                            <button type="button" onClick={() => {
+                                                const next = selected.map((_, idx) => idx % 2 === 1);
+                                                setSelected(next); setPageRange(selectedToRange(next));
+                                            }} className="rounded-lg border bg-white px-3 py-2 text-xs hover:bg-gray-100">Even</button>
+                                            <button type="button" onClick={() => {
+                                                const next = selected.map((v) => !v);
+                                                setSelected(next); setPageRange(selectedToRange(next));
+                                            }} className="rounded-lg border bg-white px-3 py-2 text-xs hover:bg-gray-100">Invert</button>
+                                            {pageCount >= 2 && (
+                                                <button type="button" onClick={() => {
+                                                    const mid = Math.ceil(pageCount / 2);
+                                                    const next = selected.map((_, idx) => idx < mid);
+                                                    setSelected(next); setPageRange(selectedToRange(next));
+                                                }} className="rounded-lg border bg-white px-3 py-2 text-xs hover:bg-gray-100">First half</button>
+                                            )}
                                         </div>
                                     </div>
                                     {pageRangeInvalid && <p id="page-range-error" className="mb-3 text-sm text-red-700" role="alert">Enter pages from 1 to {pageCount}, such as 1-3, 5.</p>}

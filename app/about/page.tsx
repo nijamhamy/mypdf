@@ -5,10 +5,27 @@ import { TOOLS } from "@/lib/tools";
 import { SITE } from "@/lib/site";
 
 export const metadata: Metadata = {
-    title: "About Us | mypdf.site",
+    title: "About Us",
     description:
         "Learn who is behind mypdf.site, why it was built, how the browser-based PDF tools work, and how the site is funded.",
     alternates: { canonical: "/about" },
+    openGraph: {
+        title: "About Us | mypdf.site",
+        description:
+            "Learn who is behind mypdf.site, why it was built, how the browser-based PDF tools work, and how the site is funded.",
+        url: `${SITE.url}/about`,
+        siteName: "mypdf.site",
+        type: "website",
+        locale: "en_US",
+        images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "About mypdf.site" }],
+    },
+    twitter: {
+        card: "summary_large_image",
+        title: "About Us | mypdf.site",
+        description:
+            "Learn who is behind mypdf.site, why it was built, how the browser-based PDF tools work, and how the site is funded.",
+        images: ["/og-image.png"],
+    },
 };
 
 const PRINCIPLES = [

@@ -342,7 +342,32 @@ export default function PdfToJpgClient({ children }: { children?: ReactNode }) {
                         </div>
 
                         <section aria-labelledby="image-settings-heading" className="p-4 rounded-2xl border border-gray-200 bg-gray-50">
-                            <h2 id="image-settings-heading" className="text-sm font-bold text-gray-900 mb-3">Image settings</h2>
+                            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                                <h2 id="image-settings-heading" className="text-sm font-bold text-gray-900">Image settings</h2>
+                                <div className="flex flex-wrap gap-1.5">
+                                    {(
+                                        [
+                                            { label: "Web / WhatsApp", f: "jpg" as Format, d: 100, q: 82 },
+                                            { label: "Slides / Crisp PNG", f: "png" as Format, d: 150, q: 90 },
+                                            { label: "Print 300 DPI", f: "png" as Format, d: 300, q: 95 },
+                                            { label: "Compact WebP", f: "webp" as Format, d: 150, q: 85 },
+                                        ]
+                                    ).map((preset) => (
+                                        <button
+                                            key={preset.label}
+                                            type="button"
+                                            onClick={() => { setFormat(preset.f); setDpi(preset.d); setQuality(preset.q); }}
+                                            className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold transition ${
+                                                format === preset.f && dpi === preset.d
+                                                    ? "border-amber-600 bg-amber-600 text-white"
+                                                    : "border-gray-200 bg-white text-gray-700 hover:border-amber-400"
+                                            }`}
+                                        >
+                                            {preset.label}
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
                             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
                                 <div>
                                     <label htmlFor="image-format" className={labelCls}>Format</label>
@@ -387,8 +412,20 @@ export default function PdfToJpgClient({ children }: { children?: ReactNode }) {
                                         aria-invalid={rangeInvalid}
                                         className={`w-full sm:w-56 px-3 py-2 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-600 ${rangeInvalid ? "border-red-600" : "border-gray-300"}`}
                                     />
-                                    <button type="button" onClick={() => setAll(true)} className="px-3 py-2 text-xs border rounded-lg bg-white hover:bg-gray-100">Select all</button>
-                                    <button type="button" onClick={() => setAll(false)} className="px-3 py-2 text-xs border rounded-lg bg-white hover:bg-gray-100">Select none</button>
+                                    <button type="button" onClick={() => setAll(true)} className="px-3 py-2 text-xs border rounded-lg bg-white hover:bg-gray-100">All</button>
+                                    <button type="button" onClick={() => setAll(false)} className="px-3 py-2 text-xs border rounded-lg bg-white hover:bg-gray-100">None</button>
+                                    <button type="button" onClick={() => {
+                                        const next = selected.map((_, idx) => idx % 2 === 0);
+                                        setSelected(next); setRange(selectedToRange(next));
+                                    }} className="px-3 py-2 text-xs border rounded-lg bg-white hover:bg-gray-100">Odd</button>
+                                    <button type="button" onClick={() => {
+                                        const next = selected.map((_, idx) => idx % 2 === 1);
+                                        setSelected(next); setRange(selectedToRange(next));
+                                    }} className="px-3 py-2 text-xs border rounded-lg bg-white hover:bg-gray-100">Even</button>
+                                    <button type="button" onClick={() => {
+                                        const next = selected.map((v) => !v);
+                                        setSelected(next); setRange(selectedToRange(next));
+                                    }} className="px-3 py-2 text-xs border rounded-lg bg-white hover:bg-gray-100">Invert</button>
                                 </div>
                             </div>
                             {rangeInvalid && <p className="mb-3 text-sm text-red-800" role="alert">Enter valid pages from 1 to {pageCount}, such as 1-3, 5.</p>}

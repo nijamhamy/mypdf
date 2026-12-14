@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type PointerEvent } from "react";
-import { Download, ScanLine } from "lucide-react";
+import { Camera, Download, Eye, Image as ImageIcon, ScanLine, Sparkles, Trash2 } from "lucide-react";
 import FileDropzone from "@/components/pdf/FileDropzone";
 import {
     buildScanPdf, detectPaper, drawSignature, FILTERS, fullImage, MAX_SCAN_PAGES, readPhoto, renderScan,
@@ -76,6 +76,7 @@ export default function PaperLumaClient() {
     const [selected, setSelected] = useState<number>();
     const [source, setSource] = useState<HTMLCanvasElement>();
     const [cropping, setCropping] = useState(false);
+    const [showOriginal, setShowOriginal] = useState(false);
     const [a4, setA4] = useState(true);
     const [filename, setFilename] = useState("paperluma-scan");
     const [quality, setQuality] = useState(1600);
@@ -108,11 +109,11 @@ export default function PaperLumaClient() {
     useEffect(() => {
         const target = preview.current;
         if (!target || !source || !active) return;
-        const result = cropping ? source : renderScan(source, { ...active, a4 });
+        const result = cropping || showOriginal ? source : renderScan(source, { ...active, a4 });
         target.width = result.width;
         target.height = result.height;
         target.getContext("2d")?.drawImage(result, 0, 0);
-    }, [source, active, a4, cropping]);
+    }, [source, active, a4, cropping, showOriginal]);
 
     useEffect(() => () => exportJob.current?.abort(), []);
 
@@ -194,6 +195,63 @@ export default function PaperLumaClient() {
         if (validCrop(next)) update({ crop: next });
     }
 
+    async function downloadPagePng() {
+        if (!active) return;
+        try {
+            const fullSource = await readPhoto(active.file, quality);
+            const rendered = renderScan(fullSource, { ...active, a4 });
+            const blob = await new Promise<Blob>((resolve, reject) =>
+                rendered.toBlob((b) => (b ? resolve(b) : reject(new Error("PNG export failed"))), "image/png")
+            );
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `${filename.trim() || "paperluma-scan"}-page-${activeIndex + 1}.png`;
+            a.click();
+            window.setTimeout(() => URL.revokeObjectURL(url), 10_000);
+            setDownloaded(`Page ${activeIndex + 1} downloaded as PNG.`);
+        } catch {
+            setNotice("Could not export this page as PNG.");
+        }
+    }
+
+    async function downloadAllPngZip() {
+        if (!pages.length || exportJob.current) return;
+        const controller = new AbortController();
+        exportJob.current = controller;
+        setProgress(0);
+        setNotice("");
+        setDownloaded("");
+        try {
+            const { default: JSZip } = await import("jszip");
+            const zip = new JSZip();
+            const base = filename.trim().replace(/\.pdf$/i, "").replace(/[<>:"/\\|?*]/g, "_").trim() || "paperluma-scan";
+            for (let i = 0; i < pages.length; i++) {
+                if (controller.signal.aborted) return;
+                const fullSource = await readPhoto(pages[i].file, quality);
+                const rendered = renderScan(fullSource, { ...pages[i], a4 });
+                const blob = await new Promise<Blob>((resolve, reject) =>
+                    rendered.toBlob((b) => (b ? resolve(b) : reject(new Error("PNG failed"))), "image/png")
+                );
+                zip.file(`${base}-page-${String(i + 1).padStart(2, "0")}.png`, await blob.arrayBuffer());
+                setProgress(i + 1);
+            }
+            const zipBlob = await zip.generateAsync({ type: "blob" });
+            const url = URL.createObjectURL(zipBlob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `${base}-pages.zip`;
+            a.click();
+            window.setTimeout(() => URL.revokeObjectURL(url), 15_000);
+            setDownloaded(`${base}-pages.zip is ready (${pages.length} PNG pages).`);
+        } catch {
+            if (!controller.signal.aborted) setNotice("Could not create the PNG ZIP. Try a smaller export size.");
+        } finally {
+            exportJob.current = null;
+            setProgress(null);
+        }
+    }
+
     async function download() {
         if (!pages.length || exportJob.current) return;
         const controller = new AbortController();
@@ -229,14 +287,45 @@ export default function PaperLumaClient() {
             <fieldset disabled={busy} className="min-w-0 space-y-4">
                 <div>
                     {pages.length < MAX_SCAN_PAGES && (
-                        <FileDropzone
-                            onFiles={addPhotos}
-                            accept={SCAN_IMAGE_TYPES}
-                            reportRejected
-                            compact={pages.length > 0}
-                            label={pages.length ? "Add more photos" : "Click to select photos"}
-                            hint="or drag and drop photos here"
-                        />
+                        <div className="space-y-2.5">
+                            <FileDropzone
+                                onFiles={addPhotos}
+                                accept={SCAN_IMAGE_TYPES}
+                                reportRejected
+                                compact={pages.length > 0}
+                                label={pages.length ? "Add more photos" : "Click to select document photos"}
+                                hint="or drag and drop photos here"
+                            />
+                            <div className="flex flex-wrap items-center justify-center gap-2">
+                                <label className={`inline-flex cursor-pointer items-center gap-2 ${button}`}>
+                                    <Camera size={16} aria-hidden="true" /> Take photo with camera
+                                    <input
+                                        type="file"
+                                        accept="image/*"
+                                        capture="environment"
+                                        className="sr-only"
+                                        onChange={(event) => {
+                                            const file = event.currentTarget.files?.[0];
+                                            event.currentTarget.value = "";
+                                            if (file) addPhotos([file], 0);
+                                        }}
+                                    />
+                                </label>
+                                {pages.length > 0 && (
+                                    <button
+                                        type="button"
+                                        className={`inline-flex items-center gap-1.5 text-red-700 ${button}`}
+                                        onClick={() => {
+                                            setPages([]);
+                                            select(undefined);
+                                            setNotice("All pages cleared.");
+                                        }}
+                                    >
+                                        <Trash2 size={15} aria-hidden="true" /> Clear all ({pages.length})
+                                    </button>
+                                )}
+                            </div>
+                        </div>
                     )}
                     <p className="mt-3 text-center text-sm text-gray-500">
                         {pages.length ? `${pages.length} of ${MAX_SCAN_PAGES} photos selected.` : `Add up to ${MAX_SCAN_PAGES} document photos in JPG, PNG, WebP or AVIF format.`}
@@ -254,6 +343,15 @@ export default function PaperLumaClient() {
                                     </select>
                                 </label>
                                 <div className="flex flex-wrap gap-2">
+                                    <button
+                                        type="button"
+                                        className={showOriginal ? primary : button}
+                                        disabled={!source || cropping}
+                                        onClick={() => setShowOriginal((s) => !s)}
+                                    >
+                                        <Eye size={15} aria-hidden="true" className="mr-1 inline" />
+                                        {showOriginal ? "Showing Original" : "Compare Original"}
+                                    </button>
                                     <button type="button" className={button} disabled={activeIndex === 0} onClick={() => select(pages[activeIndex - 1])}>Previous</button>
                                     <button type="button" className={button} disabled={activeIndex === pages.length - 1} onClick={() => select(pages[activeIndex + 1])}>Next</button>
                                 </div>
@@ -307,6 +405,34 @@ export default function PaperLumaClient() {
 
                         <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4">
                             <h2 className="font-bold">Page adjustments</h2>
+                            <div className="space-y-1.5">
+                                <p className="flex items-center gap-1 text-xs font-bold uppercase tracking-wider text-slate-500">
+                                    <Sparkles size={12} aria-hidden="true" /> Quick Scan Presets
+                                </p>
+                                <div className="grid grid-cols-2 gap-1.5">
+                                    {(
+                                        [
+                                            { label: "Sharp Doc (B&W)", filter: FILTERS.includes("Black & white" as ScanFilter) ? ("Black & white" as ScanFilter) : FILTERS[FILTERS.length - 1], brightness: 8, contrast: 24 },
+                                            { label: "Clean Enhanced", filter: FILTERS[1] ?? FILTERS[0], brightness: 6, contrast: 16 },
+                                            { label: "Bright Notes", filter: FILTERS[0], brightness: 12, contrast: 14 },
+                                            { label: "Reset Original", filter: "Original" as ScanFilter, brightness: 0, contrast: 0 },
+                                        ]
+                                    ).map((preset) => (
+                                        <button
+                                            key={preset.label}
+                                            type="button"
+                                            onClick={() => {
+                                                update({ filter: preset.filter, brightness: preset.brightness, contrast: preset.contrast });
+                                                setCropping(false);
+                                                setShowOriginal(false);
+                                            }}
+                                            className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-semibold text-slate-800 hover:border-red-400 hover:bg-red-50"
+                                        >
+                                            {preset.label}
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
                             <div className="flex flex-wrap gap-2">
                                 <button type="button" className={button} disabled={!source} onClick={autoDetect}><ScanLine aria-hidden="true" size={16} className="mr-1 inline" />Detect paper</button>
                                 <button type="button" className={cropping ? primary : button} disabled={!source} onClick={() => cropping ? setCropping(false) : startCrop()}>{cropping ? "Preview crop" : "Edit crop"}</button>
@@ -362,6 +488,10 @@ export default function PaperLumaClient() {
                     </label>
                     <label className="flex items-center gap-2 py-2 text-sm font-semibold"><input type="checkbox" checked={a4} className="size-4 accent-red-700" onChange={(event) => { setA4(event.target.checked); setDownloaded(""); }} /> Fit to A4</label>
                     <button type="button" className={`inline-flex items-center gap-2 ${primary}`} onClick={download}><Download aria-hidden="true" size={18} /> Download PDF</button>
+                    <button type="button" className={`inline-flex items-center gap-1.5 ${button}`} onClick={() => void downloadPagePng()}><ImageIcon aria-hidden="true" size={16} /> Page PNG</button>
+                    {pages.length > 1 && (
+                        <button type="button" className={`inline-flex items-center gap-1.5 ${button}`} onClick={() => void downloadAllPngZip()}><Download aria-hidden="true" size={16} /> All PNGs (ZIP)</button>
+                    )}
                 </div>}
             </fieldset>
             {busy && <div className="flex flex-wrap items-center gap-3" role="status">

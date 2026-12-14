@@ -21,22 +21,24 @@ export const metadata: Metadata = {
         title: TITLE,
         description: DESCRIPTION,
         url: PAGE_URL,
-        siteName: "MyPDF.site",
+        siteName: "mypdf.site",
         type: "website",
         locale: "en_US",
+        images: [{ url: "/og-image.png", width: 1200, height: 630, alt: TITLE }],
     },
     twitter: {
-        card: "summary",
+        card: "summary_large_image",
         title: TITLE,
         description: DESCRIPTION,
+        images: ["/og-image.png"],
     },
 };
 
 const converterLinks = [
-    ["pdf-to-word", "PDF ? DOCX"],
-    ["pdf-to-jpg", "PDF ? Image"],
-    ["jpg-to-pdf", "Image ? PDF"],
-    ["ocr-pdf-image", "Scan ? Text"],
+    ["pdf-to-word", "PDF → DOCX"],
+    ["pdf-to-jpg", "PDF → Image"],
+    ["jpg-to-pdf", "Image → PDF"],
+    ["ocr-pdf-image", "Scan → Text"],
 ] as const;
 
 const HUB_FAQS: { q: string; a: string }[] = [

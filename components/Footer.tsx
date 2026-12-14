@@ -4,14 +4,21 @@ import { SITE } from "@/lib/site";
 
 const groups = [
     {
-        title: "Tools",
+        title: "Popular PDF Tools",
         links: [
             ["/pdf-converter", "All tools"], ["/merge-pdf", "Merge PDF"],
-            ["/compress-pdf", "Compress PDF"], ["/sign-pdf", "Sign PDF"],
+            ["/split-pdf", "Split PDF"], ["/compress-pdf", "Compress PDF"],
+            ["/pdf-to-word", "PDF to Word"], ["/pdf-to-jpg", "PDF to JPG"],
+            ["/jpg-to-pdf", "JPG to PDF"], ["/edit-pdf", "Edit PDF"],
+            ["/sign-pdf", "Sign PDF"], ["/ocr-pdf-image", "OCR PDF"],
+            ["/black-white-pdf", "Black & White PDF"], ["/dark-mode-pdf", "Dark Mode PDF"],
+            ["/redact-pdf", "Redact PDF"], ["/compare-pdf", "Compare PDF"],
+            ["/crop-pdf", "Crop PDF"], ["/booklet-nup-pdf", "Booklet / N-Up"],
+            ["/markdown-to-pdf", "Markdown to PDF"], ["/json-formatter", "JSON Formatter"],
         ],
     },
     {
-        title: "Help",
+        title: "Help & Guides",
         links: [
             ["/blogs", "Guides"], ["/features", "Features"], ["/faq", "FAQ"],
             ["/contact", "Contact"], ["/feedback", "Feedback"],

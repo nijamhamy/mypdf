@@ -22,7 +22,7 @@ export const metadata: Metadata = {
   // `absolute` skips the layout's "%s | mypdf.site" template, which would repeat the site name.
   title: { absolute: HOME_TITLE },
   description: HOME_DESC,
-  alternates: { canonical: "/" },
+  alternates: { canonical: `${SITE_URL}/` },
   openGraph: {
     type: "website",
     url: SITE_URL,

@@ -1,7 +1,7 @@
 ﻿import { SITE as siteConfig } from "@/lib/site";
 import type { MetadataRoute } from 'next';
 import { TOOLS } from '@/lib/tools';
-import { getAllPosts, getAllLabels } from '@/lib/blog';
+import { getAllPosts } from '@/lib/blog';
 
 
 export const revalidate = 300;
@@ -13,12 +13,14 @@ const SITE_URL = siteConfig.url;
 // Update a date only when that page's content really changes
 const DEFAULT_DATE = '2026-10-01';
 const PAGE_DATES: Record<string, string> = {
-    '/': '2026-11-22',
-    '/pdf-converter': '2026-11-22',
+    '/': '2026-12-14',
+    '/pdf-converter': '2026-12-14',
     '/features': '2026-11-22',
     '/feedback': '2026-11-22',
-    '/support-project': '2026-12-02',
-    '/faq': '2026-10-09',
+    '/support-project': '2026-12-14',
+    '/contact': '2026-12-14',
+    '/about': '2026-12-14',
+    '/faq': '2026-12-14',
     '/merge-pdf': '2026-12-02',
     '/split-pdf': '2026-12-02',
     '/rotate-pdf': '2026-12-02',
@@ -39,6 +41,13 @@ const PAGE_DATES: Record<string, string> = {
     '/ocr-pdf-image': '2026-12-02',
     '/sign-pdf': '2026-12-02',
     '/black-white-pdf': '2026-12-08',
+    '/json-formatter': '2026-12-14',
+    '/dark-mode-pdf': '2026-12-14',
+    '/redact-pdf': '2026-12-14',
+    '/compare-pdf': '2026-12-14',
+    '/crop-pdf': '2026-12-14',
+    '/booklet-nup-pdf': '2026-12-14',
+    '/markdown-to-pdf': '2026-12-14',
 };
 
 
@@ -53,9 +62,11 @@ const HIGH_PRIORITY = new Set([
     '/compress-pdf', '/pdf-to-jpg', '/jpg-to-pdf',
 ]);
 
+const LOW_PRIORITY = new Set([
+    '/privacy', '/terms', '/disclaimer', '/feedback', '/support-project',
+]);
 
-// Must match the noindex threshold in the label page
-const MIN_LABEL_POSTS = 2;
+const TOOL_PATHS = new Set(TOOLS.map((t) => t.href.replace(/\/+$/, '')));
 
 
 function toDate(value: string | null | undefined, fallback: Date): Date {
@@ -79,8 +90,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const staticEntries: MetadataRoute.Sitemap = paths.map((path) => ({
         url: path === '/' ? `${SITE_URL}/` : `${SITE_URL}${path}`,
         lastModified: new Date(PAGE_DATES[path] ?? DEFAULT_DATE),
-        changeFrequency: path === '/' ? 'daily' : 'weekly',
-        priority: path === '/' ? 1.0 : HIGH_PRIORITY.has(path) ? 0.9 : 0.6,
+        changeFrequency: path === '/' ? 'daily' : LOW_PRIORITY.has(path) ? 'monthly' : 'weekly',
+        priority: path === '/' ? 1.0 : HIGH_PRIORITY.has(path) ? 0.9 : TOOL_PATHS.has(path) ? 0.8 : LOW_PRIORITY.has(path) ? 0.3 : 0.6,
     }));
 
 
@@ -119,22 +130,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ];
 
 
-    // 3) Label pages (only ones with enough posts) fetched via getAllLabels()
-    let labelEntries: MetadataRoute.Sitemap = [];
-    try {
-        const allLabels = await getAllLabels();
-        labelEntries = allLabels
-            .filter((l) => l.count >= MIN_LABEL_POSTS)
-            .map((l) => ({
-                url: `${SITE_URL}/blogs/label/${encodeURIComponent(l.label)}`,
-                lastModified: toDate(l.updated, epoch),
-                changeFrequency: 'weekly',
-                priority: 0.5,
-            }));
-    } catch (err) {
-        console.error('[sitemap] getAllLabels failed:', err);
-    }
-
-
-    return [...staticEntries, ...blogIndex, ...postEntries, ...labelEntries];
+    // Thin /blogs/label/* archive pages are intentionally excluded from the sitemap
+    // and marked noindex,follow so crawl budget stays focused on tool pages and full articles.
+    return [...staticEntries, ...blogIndex, ...postEntries];
 }

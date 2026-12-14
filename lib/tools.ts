@@ -18,6 +18,13 @@ import {
   ScanText,
   PenLine,
   Contrast,
+  Braces,
+  Moon,
+  ShieldAlert,
+  FileDiff,
+  Crop,
+  BookOpen,
+  FileCode2,
   type LucideIcon,
 } from "lucide-react";
 
@@ -61,6 +68,292 @@ export const CATEGORY_LABELS: Record<ToolCategory, string> = {
 };
 
 export const TOOLS: ToolInfo[] = [
+  {
+    id: "dark-mode-pdf",
+    title: "Dark Mode PDF Inverter",
+    href: "/dark-mode-pdf",
+    category: "convert",
+    short: "Invert bright white PDFs into eye-friendly OLED Black, Charcoal, Midnight Blue, Amber Night, or Sepia PDFs for night reading.",
+    points: [
+      "5 night-reading themes: OLED Black, Soft Charcoal, Midnight Blue, Amber Night, and Warm Sepia",
+      "Smart photo preservation keeps color charts and illustrations natural",
+      "Live Before/After page preview, contrast boost, and 100% browser-side privacy",
+    ],
+    keywords: [
+      "dark mode PDF",
+      "invert PDF colors",
+      "convert PDF to dark mode",
+      "night reading PDF",
+      "OLED black PDF",
+      "sepia PDF converter",
+    ],
+    icon: Moon,
+    iconColor: "text-slate-900",
+    cardBg: "bg-slate-100 border-slate-300",
+    badge: "New",
+    seoTitle: "Dark Mode & Invert PDF Converter for Night Reading",
+    seoDescription:
+      "Convert white PDF textbooks and slides into eye-friendly Dark Mode (OLED Black, Charcoal, Midnight Blue, Amber, or Sepia) with smart photo preservation. 100% private in your browser.",
+    faqs: [
+      {
+        q: "Will inverting a PDF ruin color photos and diagrams?",
+        a: "No, when 'Smart-preserve color photos & diagrams' is enabled, saturated color graphics and photos stay natural while white paper and black text are converted to your chosen dark theme.",
+      },
+      {
+        q: "Which theme is best for late-night studying on tablets?",
+        a: "OLED Pure Black saves battery on AMOLED tablets and phones, while Soft Charcoal and Amber Night reduce glare and blue light for long reading sessions.",
+      },
+      {
+        q: "Are my PDF textbooks uploaded to a server?",
+        a: "No. Every page is rendered and converted locally in your browser memory.",
+      },
+    ],
+  },
+  {
+    id: "redact-pdf",
+    title: "Redact PDF (Permanent Blackout)",
+    href: "/redact-pdf",
+    category: "edit",
+    short: "Permanently black out sensitive numbers, names, and clauses so hidden text can never be copied or recovered.",
+    points: [
+      "Click-and-drag blackout boxes with custom fill color and optional REDACTED label",
+      "Permanently flattens redacted pages at 200 DPI to destroy underlying selectable text",
+      "Runs 100% offline in your browser — ideal for bank statements, IDs, and legal contracts",
+    ],
+    keywords: [
+      "redact PDF online free",
+      "black out text in PDF permanently",
+      "hide sensitive info in PDF",
+      "offline PDF redaction",
+      "censor PDF",
+    ],
+    icon: ShieldAlert,
+    iconColor: "text-red-700",
+    cardBg: "bg-red-50 border-red-200",
+    badge: "New",
+    seoTitle: "Redact PDF Permanently — Black Out Sensitive Information",
+    seoDescription:
+      "Permanently black out sensitive text, account numbers, and signatures in PDFs. Redacted pages are burned into flat images so hidden data can never be copied. 100% browser-based.",
+    faqs: [
+      {
+        q: "Can someone copy-paste the text hidden underneath a redaction box?",
+        a: "No. Any page containing a redaction box is permanently rasterized with the blackout burned into the pixels, destroying the underlying PDF text layer.",
+      },
+      {
+        q: "Are unredacted pages kept sharp and selectable?",
+        a: "Yes. Pages without redactions are copied directly from your original PDF without rasterization.",
+      },
+      {
+        q: "Is it safe to redact bank statements or ID documents here?",
+        a: "Yes. Your PDF is processed strictly inside your browser and is never uploaded to any server.",
+      },
+    ],
+  },
+  {
+    id: "compare-pdf",
+    title: "Compare PDF (Visual & Text Diff)",
+    href: "/compare-pdf",
+    category: "edit",
+    short: "Compare two PDF versions side-by-side with pixel difference highlights and added/removed text diff.",
+    points: [
+      "Visual Diff Overlay highlights every changed pixel in bright red with percentage changed",
+      "Side-by-Side page viewer plus Text Diff showing added and removed words",
+      "Download visual diff snapshots as PNG — 100% free and private in your browser",
+    ],
+    keywords: [
+      "compare two PDF files",
+      "PDF diff online free",
+      "visual PDF comparison",
+      "find differences between two PDFs",
+      "contract PDF compare",
+    ],
+    icon: FileDiff,
+    iconColor: "text-indigo-700",
+    cardBg: "bg-indigo-50 border-indigo-200",
+    badge: "New",
+    seoTitle: "Compare Two PDF Files — Visual & Text Diff Online Free",
+    seoDescription:
+      "Compare two PDF documents side-by-side with pixel diff highlights and text comparison. Spot contract edits, number changes, and layout shifts locally in your browser.",
+    faqs: [
+      {
+        q: "How does Visual Diff Overlay detect changes?",
+        a: "It renders matching pages from both PDFs and compares pixels with an adjustable tolerance slider, highlighting differences in red so even tiny number or layout edits stand out.",
+      },
+      {
+        q: "Can it compare scanned PDFs too?",
+        a: "Yes. The Visual Diff Overlay and Side-by-Side modes work on both digital and scanned PDFs. Text Diff works on PDFs that contain selectable text.",
+      },
+      {
+        q: "Are my confidential contracts uploaded?",
+        a: "No. Both PDFs are parsed and compared entirely on your device.",
+      },
+    ],
+  },
+  {
+    id: "crop-pdf",
+    title: "Crop PDF Margins & Auto-Trim",
+    href: "/crop-pdf",
+    category: "organize",
+    short: "Auto-trim white margins or crop PDF pages losslessly for Kindle, tablets, and clean printing.",
+    points: [
+      "1-click Auto-Trim Whitespace detects empty margins automatically",
+      "Live red crop overlay with Top, Bottom, Left, Right sliders",
+      "Apply to All, Current, Odd, or Even pages with lossless vector output",
+    ],
+    keywords: [
+      "crop PDF margins",
+      "trim PDF whitespace",
+      "auto crop PDF for Kindle",
+      "remove white borders from PDF",
+      "crop PDF online free",
+    ],
+    icon: Crop,
+    iconColor: "text-amber-700",
+    cardBg: "bg-amber-50 border-amber-200",
+    badge: "New",
+    seoTitle: "Crop PDF Margins & Auto-Trim Whitespace Online Free",
+    seoDescription:
+      "Trim white margins from PDFs for Kindle, tablets, or printing. Auto-detect whitespace in one click or set custom Top, Bottom, Left, and Right margins with lossless vector output.",
+    faqs: [
+      {
+        q: "Does cropping reduce PDF text sharpness?",
+        a: "No. This tool updates each page's vector CropBox and MediaBox directly, keeping all fonts and graphics 100% sharp and selectable.",
+      },
+      {
+        q: "Can I crop odd and even pages differently for scanned books?",
+        a: "Yes. Choose Odd pages or Even pages in the 'Apply crop to' dropdown to trim asymmetric left/right book binding margins.",
+      },
+    ],
+  },
+  {
+    id: "booklet-nup-pdf",
+    title: "Booklet & N-Up PDF Printer",
+    href: "/booklet-nup-pdf",
+    category: "organize",
+    short: "Create foldable saddle-stitch booklets or combine 2, 4, 6, or 9 PDF pages per A4/Letter sheet.",
+    points: [
+      "Automatic saddle-stitch booklet imposition for double-sided folding",
+      "2-Up, 4-Up (2×2), 6-Up (3×2), and 9-Up (3×3) layouts on A4 or Letter",
+      "Visual sheet order preview, custom margins, page borders, and lossless vector output",
+    ],
+    keywords: [
+      "PDF booklet maker",
+      "print 2 pages per sheet PDF",
+      "4 up PDF printer",
+      "N-up PDF online free",
+      "saddle stitch booklet PDF",
+    ],
+    icon: BookOpen,
+    iconColor: "text-blue-700",
+    cardBg: "bg-blue-50 border-blue-200",
+    badge: "New",
+    seoTitle: "Booklet & N-Up PDF Printer (2-Up, 4-Up, 6-Up, 9-Up)",
+    seoDescription:
+      "Arrange PDF pages into a foldable saddle-stitch booklet or print 2, 4, 6, or 9 pages per A4/Letter sheet. Lossless vector layout with sheet preview in your browser.",
+    faqs: [
+      {
+        q: "How do I print the generated Booklet PDF?",
+        a: "Open the downloaded PDF, enable Double-Sided (Duplex) printing, choose 'Flip on short edge', print, and fold the stack in half.",
+      },
+      {
+        q: "What if my PDF page count is not a multiple of 4?",
+        a: "Booklet mode automatically pads the end with blank pages to the next multiple of 4 so every folded sheet aligns properly.",
+      },
+    ],
+  },
+  {
+    id: "markdown-to-pdf",
+    title: "Markdown to Styled PDF",
+    href: "/markdown-to-pdf",
+    category: "convert",
+    short: "Convert Markdown (.md) notes, READMEs, and AI outputs into styled PDFs with 5 print themes and live preview.",
+    points: [
+      "Supports GFM tables, fenced code blocks, task checklists, and blockquotes",
+      "5 print-ready themes: Clean Modern, Academic Serif, Developer Tech, Executive, Minimal",
+      "Export crisp vector PDF, standalone HTML, or Markdown locally in your browser",
+    ],
+    keywords: [
+      "markdown to PDF online free",
+      "convert md to PDF",
+      "README to PDF",
+      "ChatGPT markdown to PDF",
+      "styled markdown PDF",
+    ],
+    icon: FileCode2,
+    iconColor: "text-emerald-700",
+    cardBg: "bg-emerald-50 border-emerald-200",
+    badge: "New",
+    seoTitle: "Markdown to Styled PDF Converter Online Free",
+    seoDescription:
+      "Convert Markdown (.md) files, READMEs, and study notes into clean, styled PDFs with tables, code blocks, checklists, and 5 print themes — 100% locally in your browser.",
+    faqs: [
+      {
+        q: "Does it support GitHub-flavored Markdown tables and checklists?",
+        a: "Yes. Pipe tables, fenced code blocks, task checklists (- [x]), blockquotes, headings, and inline formatting render cleanly.",
+      },
+      {
+        q: "Is the exported PDF selectable vector text?",
+        a: "Yes. Using Save as PDF preserves selectable text, crisp vector fonts, and clickable links.",
+      },
+    ],
+  },
+  {
+    id: "json-formatter",
+    title: "JSON Formatter & Dev Workbench",
+    href: "/json-formatter",
+    category: "edit",
+    short: "Format, validate, auto-repair, diff, query with JSONPath, explore in a tree, and convert JSON to TypeScript, YAML, CSV, XML or JSON Schema.",
+    points: [
+      "Strict validator with exact line & column error pointer plus 1-click Smart Auto-Fix",
+      "Interactive Tree Explorer, JSONPath query filter, structural Diff, key sorting & escape/unescape",
+      "Instant conversion to TypeScript interfaces, YAML, CSV, XML, and JSON Schema locally in your browser",
+    ],
+    keywords: [
+      "JSON formatter",
+      "JSON validator",
+      "JSON beautifier",
+      "JSON minifier",
+      "JSON to TypeScript",
+      "JSON to YAML",
+      "JSON to CSV",
+      "JSON diff compare",
+      "JSONPath query",
+      "fix broken JSON",
+    ],
+    icon: Braces,
+    iconColor: "text-emerald-700",
+    cardBg: "bg-emerald-50 border-emerald-200",
+    badge: "New",
+    seoTitle: "JSON Formatter, Validator & Dev Workbench (TS, YAML, Diff)",
+    seoDescription:
+      "Free browser-based JSON formatter and developer workbench. Validate, beautify, minify, auto-fix broken JSON, explore trees, compare diffs, query with JSONPath, and convert to TypeScript, YAML, CSV, XML, or JSON Schema.",
+    faqs: [
+      {
+        q: "Is my JSON data uploaded to a server?",
+        a: "No. All formatting, validation, auto-repair, diff comparison, and conversions run locally inside your browser. Sensitive API payloads, tokens, and internal configs never leave your device.",
+      },
+      {
+        q: "What broken JSON issues can Smart Auto-Fix repair?",
+        a: "Auto-Fix strips // and /* */ comments, removes trailing commas, converts single-quoted strings to double quotes, quotes unquoted object keys, and converts Python/JavaScript literals like True, False, None, and undefined into valid JSON.",
+      },
+      {
+        q: "How do I convert JSON to TypeScript interfaces, YAML, or CSV?",
+        a: "Paste or upload valid JSON, switch to the Convert tab, and pick TypeScript, YAML, CSV, XML, or JSON Schema. You can copy the output or download it with the proper file extension.",
+      },
+      {
+        q: "How does the JSONPath query bar work?",
+        a: "Type expressions such as $.users[0].name or $.users[*].email in the JSONPath Query bar on the Format tab to extract matching values in real time without modifying your original input.",
+      },
+      {
+        q: "Can I compare two JSON API responses?",
+        a: "Yes. Open the JSON Diff tab and paste the original JSON on the left and the modified JSON on the right. The tool recursively lists every added, removed, and changed path with before and after values.",
+      },
+      {
+        q: "What file size can the JSON formatter handle?",
+        a: "Files up to 15 MB can be uploaded directly via drag-and-drop or the Upload button. Very large multi-megabyte files format fastest in the Format tab with line wrapping turned off.",
+      },
+    ],
+  },
   {
     id: "black-white-pdf",
     title: "Black & White PDF & Image Converter",

@@ -17,6 +17,7 @@ interface PageState {
     rot: number;
     removed: boolean;
     selected: boolean;
+    landscape: boolean;
 }
 
 
@@ -35,6 +36,7 @@ export default function RotatePdfClient({ children }: { children?: ReactNode }) 
     const [thumbs, setThumbs] = useState<Record<number, string>>({});
     const [loadError, setLoadError] = useState<string | null>(null);
     const [outName, setOutName] = useState("rotated");
+    const [reverseOrder, setReverseOrder] = useState(false);
 
 
     const [status, setStatus] = useState<ProcessStatus>("idle");
@@ -81,7 +83,16 @@ export default function RotatePdfClient({ children }: { children?: ReactNode }) 
             const count = doc.getPageCount();
             if (count < 1) throw new Error("The PDF has no pages.");
             setFile(f);
-            setPages(Array.from({ length: count }, () => ({ rot: 0, removed: false, selected: false })));
+            setReverseOrder(false);
+            setPages(
+                doc.getPages().map((pg) => {
+                    const { width, height } = pg.getSize();
+                    const angle = norm(pg.getRotation().angle);
+                    const effW = angle === 90 || angle === 270 ? height : width;
+                    const effH = angle === 90 || angle === 270 ? width : height;
+                    return { rot: 0, removed: false, selected: false, landscape: effW > effH };
+                })
+            );
             setOutName(safeBaseName(f.name) + "-rotated");
             renderPdfThumbnails(
                 f,
@@ -134,7 +145,7 @@ export default function RotatePdfClient({ children }: { children?: ReactNode }) 
     const rotatedCount = useMemo(() => pages.filter((p) => !p.removed && p.rot !== 0).length, [pages]);
     const removedCount = useMemo(() => pages.filter((p) => p.removed).length, [pages]);
     const keptCount = pages.length - removedCount;
-    const hasChanges = rotatedCount > 0 || removedCount > 0;
+    const hasChanges = rotatedCount > 0 || removedCount > 0 || reverseOrder;
     const canRun = Boolean(file) && hasChanges && keptCount > 0 && status !== "processing";
 
 
@@ -184,10 +195,22 @@ export default function RotatePdfClient({ children }: { children?: ReactNode }) 
 
 
             if (cancelRef.current) return;
-            setMessage("Saving the PDF...");
-            setProgress(95);
-            await tick();
-            const bytes = await pdf.save();
+            let bytes: Uint8Array;
+            if (reverseOrder) {
+                setMessage("Reversing page order...");
+                setProgress(90);
+                await tick();
+                const outDoc = await PDFDocument.create();
+                const indices = Array.from({ length: pdf.getPageCount() }, (_, idx) => pdf.getPageCount() - 1 - idx);
+                const copied = await outDoc.copyPages(pdf, indices);
+                copied.forEach((pg) => outDoc.addPage(pg));
+                bytes = await outDoc.save();
+            } else {
+                setMessage("Saving the PDF...");
+                setProgress(95);
+                await tick();
+                bytes = await pdf.save();
+            }
 
 
             if (cancelRef.current) return;
@@ -276,6 +299,11 @@ export default function RotatePdfClient({ children }: { children?: ReactNode }) 
                                     <button type="button" className={btn} onClick={() => rotateWhere(180, () => true)}>All 180°</button>
                                     <button type="button" className={btn} onClick={() => rotateWhere(90, (_p, i) => i % 2 === 0)}>Odd pages right</button>
                                     <button type="button" className={btn} onClick={() => rotateWhere(90, (_p, i) => i % 2 === 1)}>Even pages right</button>
+                                    <button type="button" className={btn} onClick={() => rotateWhere(90, (p) => (p.rot === 90 || p.rot === 270) ? !p.landscape : p.landscape)}>Auto-Portrait</button>
+                                    <button type="button" className={btn} onClick={() => rotateWhere(90, (p) => (p.rot === 90 || p.rot === 270) ? p.landscape : !p.landscape)}>Auto-Landscape</button>
+                                    <button type="button" className={reverseOrder ? `${btn} !border-teal-600 !bg-teal-50 !text-teal-900` : btn} onClick={() => setReverseOrder((r) => !r)}>
+                                        {reverseOrder ? "✓ Reverse page order" : "Reverse page order"}
+                                    </button>
                                 </div>
                             </div>
 
@@ -285,6 +313,7 @@ export default function RotatePdfClient({ children }: { children?: ReactNode }) 
                                 <div className="flex flex-wrap gap-2">
                                     <button type="button" className={btn} onClick={() => selectWhere(() => true)}>Select all</button>
                                     <button type="button" className={btn} onClick={() => selectWhere(() => false)}>Select none</button>
+                                    <button type="button" className={btn} onClick={() => selectWhere((p) => !p.selected)}>Invert</button>
                                     <button type="button" className={btn} onClick={() => selectWhere((_p, i) => i % 2 === 0)}>Odd</button>
                                     <button type="button" className={btn} onClick={() => selectWhere((_p, i) => i % 2 === 1)}>Even</button>
                                     <button type="button" className={btn} disabled={selectedCount === 0} onClick={() => rotateWhere(-90, (p) => p.selected)}><RotateCcw className="h-4 w-4" aria-hidden="true" /> Left</button>

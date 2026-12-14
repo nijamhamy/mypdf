@@ -69,6 +69,10 @@ function safePdfName(value: string): string {
 export default function MergePdfClient({ children }: { children?: ReactNode }) {
     const [items, setItems] = useState<Item[]>([]);
     const [outName, setOutName] = useState("merged");
+    const [pageNormalization, setPageNormalization] = useState<"original" | "a4" | "letter">("original");
+    const [insertBlankBetween, setInsertBlankBetween] = useState(false);
+    const [docTitle, setDocTitle] = useState("");
+    const [docAuthor, setDocAuthor] = useState("");
     const [error, setError] = useState<string | null>(null);
     const [dragId, setDragId] = useState<string | null>(null);
     const [overId, setOverId] = useState<string | null>(null);
@@ -262,15 +266,46 @@ export default function MergePdfClient({ children }: { children?: ReactNode }) {
 
                 // Do not use ignoreEncryption:true: pdf-lib cannot decrypt encrypted files.
                 const source = await PDFDocument.load(await item.file.arrayBuffer());
-                const copiedPages = await output.copyPages(source, pageIndexes);
-                copiedPages.forEach((page) => output.addPage(page));
-                copiedPageCount += copiedPages.length;
+                if (pageNormalization === "original") {
+                    const copiedPages = await output.copyPages(source, pageIndexes);
+                    copiedPages.forEach((page) => output.addPage(page));
+                    copiedPageCount += copiedPages.length;
+                } else {
+                    const targetW = pageNormalization === "a4" ? 595.28 : 612;
+                    const targetH = pageNormalization === "a4" ? 841.89 : 792;
+                    const embeddedPages = await output.embedPages(pageIndexes.map((idx) => source.getPage(idx)));
+                    for (const embedded of embeddedPages) {
+                        const isLandscape = embedded.width > embedded.height;
+                        const w = isLandscape ? targetH : targetW;
+                        const h = isLandscape ? targetW : targetH;
+                        const newPage = output.addPage([w, h]);
+                        const scale = Math.min(w / embedded.width, h / embedded.height);
+                        const drawW = embedded.width * scale;
+                        const drawH = embedded.height * scale;
+                        newPage.drawPage(embedded, {
+                            x: (w - drawW) / 2,
+                            y: (h - drawH) / 2,
+                            width: drawW,
+                            height: drawH,
+                        });
+                        copiedPageCount += 1;
+                    }
+                }
+                if (insertBlankBetween && index < sourceFiles.length - 1) {
+                    const w = pageNormalization === "letter" ? 612 : 595.28;
+                    const h = pageNormalization === "letter" ? 792 : 841.89;
+                    output.addPage([w, h]);
+                    copiedPageCount += 1;
+                }
                 setProgress(((index + 1) / totalFiles) * 85);
                 await tick();
             }
 
             if (cancelRef.current) return;
             if (copiedPageCount === 0) throw new Error("No pages were selected.");
+
+            if (docTitle.trim()) output.setTitle(docTitle.trim());
+            if (docAuthor.trim()) output.setAuthor(docAuthor.trim());
 
             setMessage("Saving the merged PDF...");
             setProgress(92);
@@ -421,8 +456,20 @@ export default function MergePdfClient({ children }: { children?: ReactNode }) {
                                             {item.expanded && (
                                                 <div className="border-t border-gray-200 p-4">
                                                     <div className="mb-3 flex flex-wrap gap-2">
-                                                        <button type="button" onClick={() => setAllPages(item, true)} className="rounded-lg border bg-white px-3 py-1.5 text-xs hover:bg-gray-100">Include all pages</button>
-                                                        <button type="button" onClick={() => setAllPages(item, false)} className="rounded-lg border bg-white px-3 py-1.5 text-xs hover:bg-gray-100">Clear page selection</button>
+                                                        <button type="button" onClick={() => setAllPages(item, true)} className="rounded-lg border bg-white px-3 py-1.5 text-xs hover:bg-gray-100">Include all</button>
+                                                        <button type="button" onClick={() => setAllPages(item, false)} className="rounded-lg border bg-white px-3 py-1.5 text-xs hover:bg-gray-100">Clear</button>
+                                                        <button type="button" onClick={() => {
+                                                            const next = item.selected.map((_, idx) => idx % 2 === 0);
+                                                            update(item.id, { selected: next, range: selectedToRange(next), error: undefined });
+                                                        }} className="rounded-lg border bg-white px-3 py-1.5 text-xs hover:bg-gray-100">Odd pages</button>
+                                                        <button type="button" onClick={() => {
+                                                            const next = item.selected.map((_, idx) => idx % 2 === 1);
+                                                            update(item.id, { selected: next, range: selectedToRange(next), error: undefined });
+                                                        }} className="rounded-lg border bg-white px-3 py-1.5 text-xs hover:bg-gray-100">Even pages</button>
+                                                        <button type="button" onClick={() => {
+                                                            const next = item.selected.map((v) => !v);
+                                                            update(item.id, { selected: next, range: selectedToRange(next), error: undefined });
+                                                        }} className="rounded-lg border bg-white px-3 py-1.5 text-xs hover:bg-gray-100">Invert</button>
                                                     </div>
                                                     <p className="mb-3 text-xs text-gray-600">Select the pages to include. Selected pages are copied in their original order.</p>
                                                     <div className="grid max-h-96 grid-cols-3 gap-3 overflow-y-auto sm:grid-cols-4 md:grid-cols-6">
@@ -457,7 +504,52 @@ export default function MergePdfClient({ children }: { children?: ReactNode }) {
                                 <FileDropzone onFiles={addFiles} compact label="Add more PDF files" />
                             </div>
 
-                            <div className="mt-6 rounded-xl border border-blue-100 bg-blue-50 p-4 text-sm leading-relaxed text-blue-950">
+                            <details className="mt-5 rounded-xl border border-gray-200 bg-gray-50 p-4">
+                                <summary className="cursor-pointer text-sm font-bold text-gray-900">Advanced merge options (Page size, duplex separator &amp; metadata)</summary>
+                                <div className="mt-3 grid gap-3 sm:grid-cols-3">
+                                    <label className="text-xs font-semibold text-gray-700">
+                                        Normalize page size
+                                        <select
+                                            value={pageNormalization}
+                                            onChange={(e) => setPageNormalization(e.target.value as "original" | "a4" | "letter")}
+                                            className="mt-1 block w-full rounded-lg border border-gray-300 bg-white px-2.5 py-2 text-sm text-gray-900"
+                                        >
+                                            <option value="original">Keep original sizes</option>
+                                            <option value="a4">Uniform A4 (auto orientation)</option>
+                                            <option value="letter">Uniform US Letter (auto orientation)</option>
+                                        </select>
+                                    </label>
+                                    <label className="text-xs font-semibold text-gray-700">
+                                        PDF Title (optional)
+                                        <input
+                                            value={docTitle}
+                                            onChange={(e) => setDocTitle(e.target.value)}
+                                            placeholder="e.g. Q4 Financial Report"
+                                            className="mt-1 block w-full rounded-lg border border-gray-300 bg-white px-2.5 py-2 text-sm text-gray-900"
+                                        />
+                                    </label>
+                                    <label className="text-xs font-semibold text-gray-700">
+                                        PDF Author (optional)
+                                        <input
+                                            value={docAuthor}
+                                            onChange={(e) => setDocAuthor(e.target.value)}
+                                            placeholder="e.g. Operations Team"
+                                            className="mt-1 block w-full rounded-lg border border-gray-300 bg-white px-2.5 py-2 text-sm text-gray-900"
+                                        />
+                                    </label>
+                                </div>
+                                <label className="mt-3 flex items-center gap-2 text-xs font-semibold text-gray-800">
+                                    <input
+                                        type="checkbox"
+                                        className="accent-red-700"
+                                        checked={insertBlankBetween}
+                                        onChange={(e) => setInsertBlankBetween(e.target.checked)}
+                                    />
+                                    Insert a blank separator page between merged PDFs (useful for double-sided printing)
+                                </label>
+                            </details>
+
+                            <div className="mt-4 rounded-xl border border-blue-100 bg-blue-50 p-4 text-sm leading-relaxed text-blue-950">
                                 <h3 className="font-semibold">What gets included in the merged file?</h3>
                                 <p className="mt-1">Files are combined in the displayed order. Within each file, selected pages follow their original page order. Use the page-range field or thumbnails to exclude pages before merging. The output is a new PDF; keep your original files until you have checked it.</p>
                             </div>

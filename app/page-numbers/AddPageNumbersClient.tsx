@@ -117,6 +117,7 @@ export default function AddPageNumbersClient({ children }: { children?: ReactNod
     const [fontSize, setFontSize] = useState(12);
     const [color, setColor] = useState('#444444');
     const [margin, setMargin] = useState(30);
+    const [backdrop, setBackdrop] = useState(false);
     const [outName, setOutName] = useState('numbered');
 
 
@@ -238,6 +239,18 @@ export default function AddPageNumbersClient({ children }: { children?: ReactNod
                 const y = position.startsWith('t') ? height - margin - fontSize : margin;
 
 
+                if (backdrop) {
+                    const padX = Math.max(4, fontSize * 0.45);
+                    const padY = Math.max(2, fontSize * 0.25);
+                    page.drawRectangle({
+                        x: x - padX,
+                        y: y - padY,
+                        width: tw + padX * 2,
+                        height: fontSize + padY * 2,
+                        color: rgb(1, 1, 1),
+                        opacity: 0.9,
+                    });
+                }
                 page.drawText(text, { x, y, size: fontSize, font, color: textColor });
 
 
@@ -336,6 +349,14 @@ export default function AddPageNumbersClient({ children }: { children?: ReactNod
                         </div>
 
 
+                        <div className="flex flex-wrap items-center gap-2 rounded-xl border border-gray-200 bg-gray-50 p-3">
+                            <span className="text-xs font-bold text-gray-600">Quick presets:</span>
+                            <button type="button" onClick={() => { setPosition('bc'); setMirror(false); setNumStyle('arabic'); setTemplate('pageOf'); setFontKey('times'); setSkipFirst(true); setBackdrop(false); }} className="rounded-lg border border-gray-200 bg-white px-2.5 py-1 text-xs font-semibold text-gray-800 hover:border-pink-400">Academic / Thesis</button>
+                            <button type="button" onClick={() => { setPosition('br'); setMirror(true); setNumStyle('arabic'); setTemplate('n'); setFontKey('times'); setSkipFirst(true); setBackdrop(false); }} className="rounded-lg border border-gray-200 bg-white px-2.5 py-1 text-xs font-semibold text-gray-800 hover:border-pink-400">Book Duplex</button>
+                            <button type="button" onClick={() => { setPosition('br'); setMirror(false); setNumStyle('arabic'); setTemplate('custom'); setCustom('DOC-00{n}'); setFontKey('courier'); setSkipFirst(false); setBackdrop(true); }} className="rounded-lg border border-gray-200 bg-white px-2.5 py-1 text-xs font-semibold text-gray-800 hover:border-pink-400">Legal / Bates</button>
+                            <button type="button" onClick={() => { setPosition('tr'); setMirror(false); setNumStyle('arabic'); setTemplate('slash'); setFontKey('helvetica'); setSkipFirst(false); setBackdrop(true); }} className="rounded-lg border border-gray-200 bg-white px-2.5 py-1 text-xs font-semibold text-gray-800 hover:border-pink-400">Clean Pill Top-Right</button>
+                        </div>
+
                         <div className="grid grid-cols-1 lg:grid-cols-[1fr_300px] gap-6">
                             <div className="space-y-5 order-2 lg:order-1">
                                 <section className="p-4 rounded-2xl border border-gray-200 bg-gray-50">
@@ -358,6 +379,10 @@ export default function AddPageNumbersClient({ children }: { children?: ReactNod
                                     <label className="mt-3 flex items-center gap-2 text-sm text-gray-700">
                                         <input type="checkbox" checked={mirror} onChange={(e) => setMirror(e.target.checked)} className="accent-pink-600" />
                                         Mirror left/right on even pages (book layout)
+                                    </label>
+                                    <label className="mt-2 flex items-center gap-2 text-sm text-gray-700">
+                                        <input type="checkbox" checked={backdrop} onChange={(e) => setBackdrop(e.target.checked)} className="accent-pink-600" />
+                                        Add white background box behind numbers (best for dark scans)
                                     </label>
                                 </section>
 

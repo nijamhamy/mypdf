@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { ArrowDown, ArrowUp, Copy, Download, ImagePlus, Plus, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, BookmarkCheck, Copy, Download, FileSpreadsheet, ImagePlus, Plus, Sparkles, Trash2 } from "lucide-react";
 import { downloadFile, fileStem, localDraft, readCertificateImage } from "@/lib/certificate-browser";
 import {
     blankInvoice, blankItem, calculateInvoice, CURRENCIES, LOCALES, MAX_INVOICE_ITEMS, moneyFormatter,
@@ -11,6 +11,80 @@ import { invoicePageSize, planInvoice, renderInvoiceFile, type InvoicePlan } fro
 import TemplateSetup from "./TemplateSetup";
 
 const draftKey = "invoice-maker";
+const sellerProfileKey = "mypdf:invoice-seller-profile";
+
+function addDaysToIso(isoDate: string, days: number): string {
+    const base = isoDate && /^\d{4}-\d{2}-\d{2}$/.test(isoDate) ? new Date(`${isoDate}T00:00:00`) : new Date();
+    base.setDate(base.getDate() + days);
+    return [base.getFullYear(), base.getMonth() + 1, base.getDate()]
+        .map((v, i) => String(v).padStart(i ? 2 : 4, "0"))
+        .join("-");
+}
+
+function buildSampleInvoice(kind: "freelance" | "retail"): Invoice {
+    const base = initialDraft();
+    const due = addDaysToIso(base.issued, 15);
+    if (kind === "freelance") {
+        return {
+            ...base,
+            due,
+            reference: "PO-2026-408",
+            currency: "USD",
+            taxMode: "exclusive",
+            taxName: "Tax",
+            seller: {
+                name: "Northstar Digital Studio",
+                address: "420 Market Street, Suite 300\nSan Francisco, CA 94105",
+                email: "billing@northstardigital.example",
+                phone: "+1 415 555 0199",
+                taxId: "EIN 84-1234567",
+            },
+            buyer: {
+                name: "Acme Commerce Inc.",
+                address: "88 King Street\nAustin, TX 78701",
+                email: "accounts@acmecommerce.example",
+                phone: "+1 512 555 0144",
+                taxId: "",
+            },
+            items: [
+                { ...blankItem(crypto.randomUUID()), description: "UI/UX Redesign & Responsive Prototype", quantity: "18", unit: "Hours", price: "95", taxRate: "8" },
+                { ...blankItem(crypto.randomUUID()), description: "Next.js Frontend Implementation & SEO Audit", quantity: "24", unit: "Hours", price: "110", taxRate: "8" },
+                { ...blankItem(crypto.randomUUID()), description: "Cloud Deployment & Performance Tuning", quantity: "1", unit: "Job", price: "350", taxRate: "8" },
+            ],
+            payment: "Bank Transfer · Routing 021000021 · Account 884019283\nPlease include the invoice number as payment reference.",
+            notes: "Thank you for your business. Payment is due within 15 days of issue.",
+        };
+    }
+    return {
+        ...base,
+        due,
+        reference: "ORD-7712",
+        currency: "USD",
+        taxMode: "exclusive",
+        taxName: "VAT",
+        shipping: "25",
+        seller: {
+            name: "Harbor Supply Co.",
+            address: "19 Industrial Park Rd\nColombo 03",
+            email: "sales@harborsupply.example",
+            phone: "+94 11 555 0120",
+            taxId: "VAT-902184",
+        },
+        buyer: {
+            name: "Greenleaf Cafe & Bakery",
+            address: "54 Park Avenue\nKandy",
+            email: "orders@greenleaf.example",
+            phone: "+94 81 555 0188",
+            taxId: "",
+        },
+        items: [
+            { ...blankItem(crypto.randomUUID()), description: "Thermal Receipt Paper Rolls (80mm, Pack of 50)", quantity: "4", unit: "Packs", price: "38", taxRate: "15" },
+            { ...blankItem(crypto.randomUUID()), description: "Kraft Takeaway Bags — Medium (Box of 250)", quantity: "3", unit: "Boxes", price: "45", taxRate: "15" },
+        ],
+        payment: "Bank Transfer or Cash on Delivery.",
+        notes: "Goods inspected and delivered in good condition.",
+    };
+}
 const btn = "inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-semibold text-gray-800 hover:border-red-600 disabled:opacity-40";
 const primary = "inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-red-700 px-4 py-2 text-sm font-semibold text-white hover:bg-red-800 disabled:opacity-40";
 const input = "mt-1 block w-full min-w-0 rounded-lg border border-gray-300 bg-white p-2.5 text-gray-900";
@@ -177,6 +251,85 @@ export default function InvoiceMaker() {
         finally { setBusy(false); }
     }
 
+    function saveSellerProfile() {
+        try {
+            localStorage.setItem(
+                sellerProfileKey,
+                JSON.stringify({ seller: invoice.seller, logo: invoice.logo, currency: invoice.currency, payment: invoice.payment })
+            );
+            setNotice("Business profile saved on this device for future invoices.");
+        } catch {
+            setNotice("Could not save business profile to browser storage.");
+        }
+    }
+
+    function loadSellerProfile() {
+        try {
+            const raw = localStorage.getItem(sellerProfileKey);
+            if (!raw) {
+                setNotice("No saved business profile yet. Fill in 'From' details and click Save Business Profile.");
+                return;
+            }
+            const parsed = JSON.parse(raw) as { seller?: Party; logo?: string; currency?: string; payment?: string };
+            update({
+                ...(parsed.seller ? { seller: { ...invoice.seller, ...parsed.seller } } : {}),
+                ...(parsed.logo ? { logo: parsed.logo } : {}),
+                ...(parsed.currency ? { currency: parsed.currency } : {}),
+                ...(parsed.payment ? { payment: parsed.payment } : {}),
+            });
+            setNotice("Saved business profile loaded.");
+        } catch {
+            setNotice("Could not load saved business profile.");
+        }
+    }
+
+    function exportCsv() {
+        if (!totals) return;
+        const esc = (v: string) => (/[",\r\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
+        const rows = [["#", "Description", "Quantity", "Unit", `Unit Price (${invoice.currency})`, "Tax %", `Line Total (${invoice.currency})`].join(",")];
+        invoice.items.forEach((item, i) => {
+            rows.push(
+                [
+                    String(i + 1),
+                    item.description,
+                    item.quantity,
+                    item.unit,
+                    item.price,
+                    item.taxRate,
+                    String(totals.lines[i]?.total ?? 0),
+                ]
+                    .map(esc)
+                    .join(",")
+            );
+        });
+        const name = fileStem(invoice.number || "invoice");
+        downloadFile(new Blob([rows.join("\n")], { type: "text/csv;charset=utf-8" }), `${name}-items.csv`);
+        setNotice("Line items exported as CSV.");
+    }
+
+    async function copySummary() {
+        if (!totals) return;
+        const lines = [
+            `Invoice: ${invoice.number || "Draft"}`,
+            invoice.seller.name ? `From: ${invoice.seller.name}` : "",
+            invoice.buyer.name ? `Bill To: ${invoice.buyer.name}` : "",
+            invoice.issued ? `Issued: ${invoice.issued}` : "",
+            invoice.due ? `Due: ${invoice.due}` : "",
+            "",
+            ...invoice.items.map(
+                (item, i) => `• ${item.description || `Item ${i + 1}`} (${item.quantity || 1} ${item.unit || "x"} @ ${item.price || 0}) = ${money(totals.lines[i]?.total ?? 0)}`
+            ),
+            "",
+            ...summaryRows(invoice, totals).map((r) => `${r.label}: ${money(r.value)}`),
+        ].filter((l, idx, arr) => l !== "" || (idx > 0 && arr[idx - 1] !== ""));
+        try {
+            await navigator.clipboard.writeText(lines.join("\n"));
+            setNotice("Invoice summary copied for email or WhatsApp.");
+        } catch {
+            setNotice("Clipboard access unavailable.");
+        }
+    }
+
     async function download(format: "pdf" | "png" | "project") {
         if (busy || (!totals && format !== "project")) return;
         const name = fileStem(invoice.number || "invoice");
@@ -197,17 +350,32 @@ export default function InvoiceMaker() {
 
     return <div className="space-y-4">
         <fieldset disabled={!ready || busy} className="min-w-0 space-y-4">
-            <div className="flex flex-wrap gap-2">
-                <button className={btn} type="button" onClick={() => {
-                    if (!window.confirm("Start a new invoice? Save your current project first if you need it later.")) return;
-                    setInvoice(initialDraft()); setPage(0); setTab("details"); setNotice("New invoice started.");
-                }}>New invoice</button>
-                <label className={`cursor-pointer focus-within:ring-2 focus-within:ring-red-700 ${btn}`}>Import project
-                    <input type="file" accept=".json,application/json" className="sr-only" onChange={(event) => {
-                        const file = event.target.files?.[0]; event.target.value = ""; if (file) void loadProject(file);
-                    }} />
-                </label>
-                <button className={btn} type="button" onClick={() => void download("project")}>Save project</button>
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-gray-200 bg-gray-50 p-2.5">
+                <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-gray-600 mr-1">
+                        <Sparkles size={13} aria-hidden="true" /> Sample:
+                    </span>
+                    <button className="rounded-full border border-gray-200 bg-white px-2.5 py-1 text-xs font-semibold text-gray-800 hover:border-red-400" type="button" onClick={() => {
+                        setInvoice(buildSampleInvoice("freelance")); setPage(0); setNotice("Loaded Freelance / Agency sample invoice.");
+                    }}>Freelance</button>
+                    <button className="rounded-full border border-gray-200 bg-white px-2.5 py-1 text-xs font-semibold text-gray-800 hover:border-red-400" type="button" onClick={() => {
+                        setInvoice(buildSampleInvoice("retail")); setPage(0); setNotice("Loaded Retail / Product sample invoice.");
+                    }}>Retail / Goods</button>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                    <button className={btn} type="button" onClick={saveSellerProfile}><BookmarkCheck size={15} aria-hidden="true" /> Save my business</button>
+                    <button className={btn} type="button" onClick={loadSellerProfile}>Load my business</button>
+                    <button className={btn} type="button" onClick={() => {
+                        if (!window.confirm("Start a new invoice? Save your current project first if you need it later.")) return;
+                        setInvoice(initialDraft()); setPage(0); setTab("details"); setNotice("New invoice started.");
+                    }}>New invoice</button>
+                    <label className={`cursor-pointer focus-within:ring-2 focus-within:ring-red-700 ${btn}`}>Import JSON
+                        <input type="file" accept=".json,application/json" className="sr-only" onChange={(event) => {
+                            const file = event.target.files?.[0]; event.target.value = ""; if (file) void loadProject(file);
+                        }} />
+                    </label>
+                    <button className={btn} type="button" onClick={() => void download("project")}>Save JSON</button>
+                </div>
             </div>
             <TemplateSetup selected={invoice.template} onSelect={(template) => {
                 update({ template: template.id, accent: template.accent });
@@ -227,6 +395,15 @@ export default function InvoiceMaker() {
                                 <Text label="PO or reference number" value={invoice.reference} onChange={(reference) => update({ reference })} />
                                 <Text label="Issue date" type="date" value={invoice.issued} onChange={(issued) => update({ issued })} />
                                 <Text label="Due date" type="date" value={invoice.due} onChange={(due) => update({ due })} />
+                                <div className="flex flex-wrap items-center gap-1.5 sm:col-span-2">
+                                    <span className="text-xs font-semibold text-gray-600">Quick due terms:</span>
+                                    {([["Receipt", 0], ["Net 7", 7], ["Net 15", 15], ["Net 30", 30], ["Net 60", 60]] as const).map(([label, days]) => (
+                                        <button key={label} type="button" onClick={() => update({ due: addDaysToIso(invoice.issued, days) })}
+                                            className="rounded-full border border-gray-200 bg-gray-50 px-2.5 py-0.5 text-xs font-semibold text-gray-700 hover:border-red-400 hover:bg-red-50">
+                                            {label}
+                                        </button>
+                                    ))}
+                                </div>
                                 <Field label="Currency"><select className={input} value={invoice.currency} onChange={(event) => update({ currency: event.target.value })}>
                                     {CURRENCIES.map((code) => <option key={code} value={code}>{ready ? `${code} · ${currencies.of(code)}` : code}</option>)}
                                 </select></Field>
@@ -340,8 +517,10 @@ export default function InvoiceMaker() {
                         </div>)}
                     </dl>}
                     <div className="flex flex-wrap gap-2">
-                        <button className={primary} disabled={!totals} type="button" onClick={() => void download("pdf")}><Download size={16} aria-hidden="true" /> Download PDF</button>
-                        <button className={btn} disabled={!totals} type="button" onClick={() => void download("png")}>Download PNG</button>
+                        <button className={primary} disabled={!totals} type="button" onClick={() => void download("pdf")}><Download size={16} aria-hidden="true" /> PDF</button>
+                        <button className={btn} disabled={!totals} type="button" onClick={() => void download("png")}>PNG</button>
+                        <button className={btn} disabled={!totals} type="button" onClick={exportCsv}><FileSpreadsheet size={15} aria-hidden="true" /> CSV</button>
+                        <button className={btn} disabled={!totals} type="button" onClick={() => void copySummary()}><Copy size={15} aria-hidden="true" /> Copy summary</button>
                     </div>
                     <p className="text-sm text-gray-600">For a multi-page invoice, Download PNG saves one image per page in a ZIP.</p>
                 </section>

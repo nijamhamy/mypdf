@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
-import { ArrowDown, ArrowUp, Copy, Download, ImagePlus, Layers3, Redo2, Trash2, Type, Undo2 } from "lucide-react";
+import { AlignCenterHorizontal, AlignCenterVertical, ArrowDown, ArrowUp, Copy, Download, ImagePlus, Layers3, Redo2, Trash2, Type, Undo2, Users } from "lucide-react";
 import {
     baseLayer, dimensions, FONTS, fontUrl, fromTemplate, layoutText, MAX_LAYERS, MOTIFS, parseProject, SHAPES, TEMPLATES,
     textLayer, type Certificate, type Font, type Layer, type Orientation, type Paper, type Shape, type Template,
@@ -49,6 +49,8 @@ export default function CertificateEditor() {
     const [shape, setShape] = useState<Shape>("seal");
     const [qrDraft, setQrDraft] = useState("");
     const [qrFormat, setQrFormat] = useState<"url" | "text">("url");
+    const [batchNames, setBatchNames] = useState("");
+    const [batchStatus, setBatchStatus] = useState("");
     const [loaded, setLoaded] = useState(false);
     const [storage, setStorage] = useState("");
     const [notice, setNotice] = useState("");
@@ -223,7 +225,7 @@ export default function CertificateEditor() {
         finally { setBusy(false); }
     }
 
-    async function exportDesign(format: "svg" | "png" | "pdf" | "project") {
+    async function exportDesign(format: "svg" | "png" | "pdf" | "print" | "project") {
         const image = svg.current;
         if (!image || busy) return;
         setBusy(true);
@@ -231,10 +233,22 @@ export default function CertificateEditor() {
         try {
             const name = fileStem(project.title);
             if (format === "project") downloadFile(projectFile(project), `${name}.certificate.json`);
-            else if (format === "pdf") {
+            else if (format === "print") {
                 await printCertificate(image, project);
                 setNotice("Choose Save as PDF in the print dialog.");
                 return;
+            } else if (format === "pdf") {
+                const markup = await standaloneSvg(image, project);
+                const pngBlob = await pngFromSvg(markup, project);
+                const { PDFDocument } = await import("pdf-lib");
+                const pdfDoc = await PDFDocument.create();
+                const pageW = project.paper === "Letter" ? (project.orientation === "landscape" ? 792 : 612) : (project.orientation === "landscape" ? 841.89 : 595.28);
+                const pageH = project.paper === "Letter" ? (project.orientation === "landscape" ? 612 : 792) : (project.orientation === "landscape" ? 595.28 : 841.89);
+                const page = pdfDoc.addPage([pageW, pageH]);
+                const embedded = await pdfDoc.embedPng(await pngBlob.arrayBuffer());
+                page.drawImage(embedded, { x: 0, y: 0, width: pageW, height: pageH });
+                const bytes = await pdfDoc.save();
+                downloadFile(new Blob([new Uint8Array(bytes)], { type: "application/pdf" }), `${name}.pdf`);
             } else {
                 const markup = await standaloneSvg(image, project);
                 const content = format === "png" ? await pngFromSvg(markup, project) : new Blob([markup], { type: "image/svg+xml" });
@@ -243,6 +257,58 @@ export default function CertificateEditor() {
             setNotice(format === "project" ? "Editable project downloaded." : `${format.toUpperCase()} downloaded.`);
         } catch (error) { setNotice(error instanceof Error ? error.message : "The certificate could not be exported."); }
         finally { setBusy(false); }
+    }
+
+    async function exportBatchZip() {
+        const image = svg.current;
+        const names = batchNames.split(/\r?\n/).map((n) => n.trim()).filter(Boolean).slice(0, 50);
+        if (!image || !names.length || busy) return;
+        const targetLayer = project.layers.find((l) => l.id === "recipient" && l.type === "text")
+            ?? project.layers.find((l) => l.id === selected && l.type === "text")
+            ?? project.layers.find((l) => l.type === "text");
+        if (!targetLayer || targetLayer.type !== "text") {
+            setNotice("Add a text layer for the recipient name before running batch export.");
+            return;
+        }
+        setBusy(true);
+        setNotice("");
+        setBatchStatus(`Generating 1 of ${names.length}…`);
+        const originalText = targetLayer.text;
+        try {
+            const { default: JSZip } = await import("jszip");
+            const zip = new JSZip();
+            for (let i = 0; i < names.length; i++) {
+                const person = names[i];
+                setBatchStatus(`Rendering ${i + 1} of ${names.length}: ${person}`);
+                const clone = image.cloneNode(true) as SVGSVGElement;
+                const textEl = clone.querySelector(`[data-layer-id="${targetLayer.id}"]`) ??
+                    [...clone.querySelectorAll("text, tspan")].find((el) => el.textContent?.trim() === originalText.trim());
+                if (textEl) {
+                    const tspans = textEl.querySelectorAll("tspan");
+                    if (tspans.length > 0) {
+                        tspans[0].textContent = person;
+                        for (let t = 1; t < tspans.length; t++) tspans[t].textContent = "";
+                    } else {
+                        textEl.textContent = person;
+                    }
+                }
+                const variantProject: Certificate = {
+                    ...project,
+                    layers: project.layers.map((l) => l.id === targetLayer.id && l.type === "text" ? { ...l, text: person } : l),
+                };
+                const markup = await standaloneSvg(clone, variantProject);
+                const pngBlob = await pngFromSvg(markup, variantProject);
+                zip.file(`${String(i + 1).padStart(2, "0")}-${fileStem(person)}.png`, await pngBlob.arrayBuffer());
+            }
+            const zipBlob = await zip.generateAsync({ type: "blob" });
+            downloadFile(zipBlob, `${fileStem(project.title)}-batch.zip`);
+            setNotice(`Generated ${names.length} certificates in ${fileStem(project.title)}-batch.zip.`);
+        } catch (error) {
+            setNotice(error instanceof Error ? error.message : "Batch certificate export failed.");
+        } finally {
+            setBatchStatus("");
+            setBusy(false);
+        }
     }
 
     return (
@@ -328,11 +394,41 @@ export default function CertificateEditor() {
                             </div>
                         </div>
                         <div className="flex flex-wrap gap-2">
-                            <button className={primary} type="button" onClick={() => void exportDesign("pdf")}><Download size={16} aria-hidden="true" /> Save as PDF</button>
-                            <button className={button} type="button" onClick={() => void exportDesign("svg")}>Download SVG</button>
+                            <button className={primary} type="button" onClick={() => void exportDesign("pdf")}><Download size={16} aria-hidden="true" /> Download PDF</button>
                             <button className={button} type="button" onClick={() => void exportDesign("png")}>Download PNG</button>
+                            <button className={button} type="button" onClick={() => void exportDesign("svg")}>Download SVG</button>
+                            <button className={button} type="button" onClick={() => void exportDesign("print")}>Print dialog</button>
                         </div>
-                        <p className="text-sm text-gray-600">PDF opens the print dialog. SVG keeps artwork editable as vectors. PNG exports at print-size resolution.</p>
+                        <p className="text-sm text-gray-600">Download PDF saves a print-ready PDF directly. SVG keeps vector artwork editable. PNG exports at print-size resolution.</p>
+
+                        <details className="rounded-xl border border-gray-200 bg-gray-50 p-3.5">
+                            <summary className="flex cursor-pointer items-center gap-2 text-sm font-bold text-gray-900">
+                                <Users size={16} className="text-red-700" aria-hidden="true" /> Batch Generate Certificates (Bulk Names → ZIP)
+                            </summary>
+                            <div className="mt-3 space-y-2.5">
+                                <p className="text-xs text-gray-600">
+                                    Paste up to 50 recipient names (one per line). The tool replaces the recipient name layer for each person and downloads all certificates as PNGs in a single ZIP archive.
+                                </p>
+                                <textarea
+                                    rows={4}
+                                    className={control}
+                                    placeholder={"Amina Patel\nLiam Chen\nNadia Rahman"}
+                                    value={batchNames}
+                                    onChange={(e) => setBatchNames(e.target.value)}
+                                />
+                                <div className="flex flex-wrap items-center gap-3">
+                                    <button
+                                        type="button"
+                                        className={primary}
+                                        disabled={!batchNames.trim()}
+                                        onClick={() => void exportBatchZip()}
+                                    >
+                                        <Download size={15} aria-hidden="true" /> Generate Batch ZIP ({Math.min(50, batchNames.split(/\r?\n/).filter((l) => l.trim()).length)})
+                                    </button>
+                                    {batchStatus && <span className="text-xs font-semibold text-gray-700">{batchStatus}</span>}
+                                </div>
+                            </div>
+                        </details>
                     </div>
 
                     <aside className="min-w-0 space-y-4" aria-label="Certificate settings">
@@ -362,6 +458,8 @@ export default function CertificateEditor() {
                                     <button className={button} type="button" aria-label="Bring forward" disabled={layerIndex === project.layers.length - 1} onClick={() => moveLayer(1)}><ArrowUp size={16} aria-hidden="true" /></button>
                                     <button className={button} type="button" aria-label="Send backward" disabled={layerIndex <= 0} onClick={() => moveLayer(-1)}><ArrowDown size={16} aria-hidden="true" /></button>
                                     <button className={button} type="button" aria-label="Duplicate layer" onClick={() => addLayer({ ...active, id: crypto.randomUUID(), name: `${active.name.slice(0, 115)} copy`, x: Math.min(100, active.x + 2), y: Math.min(100, active.y + 2), locked: false })}><Copy size={16} aria-hidden="true" /></button>
+                                    <button className={button} type="button" aria-label="Center horizontally" title="Center horizontally (X = 50%)" disabled={active.locked} onClick={() => patchLayer({ x: 50 })}><AlignCenterHorizontal size={16} aria-hidden="true" /></button>
+                                    <button className={button} type="button" aria-label="Center vertically" title="Center vertically (Y = 50%)" disabled={active.locked} onClick={() => patchLayer({ y: 50 })}><AlignCenterVertical size={16} aria-hidden="true" /></button>
                                     <button className={button} type="button" aria-label="Delete layer" disabled={active.locked} onClick={removeLayer}><Trash2 size={16} aria-hidden="true" /></button>
                                 </div>
                                 <label className="flex items-center gap-2 text-sm font-semibold"><input type="checkbox" checked={active.locked} onChange={(event) => patchLayer({ locked: event.currentTarget.checked })} /> Lock layer</label>

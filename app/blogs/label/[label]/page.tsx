@@ -11,7 +11,6 @@ export const dynamicParams = true;
 
 const SITE_URL = siteConfig.url;
 const DEFAULT_OG = `${SITE_URL}/og-image.png`;
-const MIN_LABEL_POSTS = 2; // keep in sync with sitemap.ts
 
 type Props = { params: Promise<{ label: string }> };
 
@@ -45,7 +44,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         title,
         description,
         alternates: { canonical: path },
-        robots: { index: data.posts.length >= MIN_LABEL_POSTS, follow: true },
+        // Keep thin tag/label archives out of Google's index while still allowing link discovery
+        robots: { index: false, follow: true },
         openGraph: {
             type: "website",
             url: `${SITE_URL}${path}`,
