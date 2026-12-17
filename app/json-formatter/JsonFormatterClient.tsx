@@ -45,6 +45,7 @@ import {
     type IndentOption,
     type JsonValue,
 } from "@/lib/json-tools";
+import FoldableJsonCode from "./FoldableJsonCode";
 
 type WorkbenchTab = "format" | "tree" | "convert" | "diff";
 
@@ -245,6 +246,7 @@ export default function JsonFormatterClient() {
     const [toast, setToast] = useState<string | null>(null);
     const [escapedOutput, setEscapedOutput] = useState<string | null>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
+    const inputGutterRef = useRef<HTMLDivElement>(null);
 
     const showToast = useCallback((msg: string) => {
         setToast(msg);
@@ -715,22 +717,50 @@ export default function JsonFormatterClient() {
                                     <Copy className="size-3.5" /> Copy
                                 </button>
                             </div>
-                            <textarea
-                                value={input}
-                                onChange={(e) => {
-                                    setEscapedOutput(null);
-                                    setInput(e.target.value);
-                                }}
-                                spellCheck={false}
-                                aria-label="JSON Input Editor"
-                                placeholder="Paste your JSON here or drag & drop a .json file..."
-                                className={`h-[440px] w-full resize-y bg-transparent p-3.5 font-mono text-xs sm:text-[13px] leading-6 focus:outline-none ${
-                                    wrapLines ? "whitespace-pre-wrap break-words" : "whitespace-pre overflow-x-auto"
-                                }`}
-                            />
+                            <div className="relative flex h-[492px] overflow-hidden">
+                                <div
+                                    ref={inputGutterRef}
+                                    aria-hidden="true"
+                                    className={`w-12 shrink-0 select-none overflow-hidden border-r py-3.5 pr-2 text-right font-mono text-[11px] leading-6 ${
+                                        darkEditor
+                                            ? "border-slate-800 bg-slate-900/60 text-slate-500"
+                                            : "border-slate-200 bg-slate-100/80 text-slate-400"
+                                    }`}
+                                >
+                                    {Array.from({ length: lineCount }, (_, idx) => {
+                                        const isErrLine = !validation.valid && validation.error?.line === idx + 1;
+                                        return (
+                                            <div
+                                                key={idx}
+                                                className={isErrLine ? "bg-red-600/80 font-bold text-white pr-1 -mr-1 rounded-l" : undefined}
+                                            >
+                                                {idx + 1}
+                                            </div>
+                                        );
+                                    })}
+                                </div>
+                                <textarea
+                                    value={input}
+                                    onChange={(e) => {
+                                        setEscapedOutput(null);
+                                        setInput(e.target.value);
+                                    }}
+                                    onScroll={(e) => {
+                                        if (inputGutterRef.current) {
+                                            inputGutterRef.current.scrollTop = e.currentTarget.scrollTop;
+                                        }
+                                    }}
+                                    spellCheck={false}
+                                    aria-label="JSON Input Editor"
+                                    placeholder="Paste your JSON here or drag & drop a .json file..."
+                                    className={`h-full w-full resize-none bg-transparent p-3.5 font-mono text-xs sm:text-[13px] leading-6 focus:outline-none ${
+                                        wrapLines ? "whitespace-pre-wrap break-words" : "whitespace-pre overflow-x-auto"
+                                    }`}
+                                />
+                            </div>
                         </div>
 
-                        {/* Right: Formatted Output */}
+                        {/* Right: Formatted Output with VS Code-style Code Folding */}
                         <div className={`flex flex-col overflow-hidden rounded-2xl border ${editorBg}`}>
                             <div
                                 className={`flex items-center justify-between border-b px-3.5 py-2 text-xs font-semibold ${
@@ -763,17 +793,16 @@ export default function JsonFormatterClient() {
                                     </button>
                                 </div>
                             </div>
-                            <pre
-                                className={`h-[440px] w-full overflow-auto p-3.5 font-mono text-xs sm:text-[13px] leading-6 ${
-                                    wrapLines ? "whitespace-pre-wrap break-words" : "whitespace-pre"
-                                }`}
-                            >
-                                {formattedOutput || (
-                                    <span className="text-slate-500">
-                                        {validation.valid ? "Empty result" : "Fix syntax errors on the left (or click Auto-Fix) to preview formatted JSON."}
-                                    </span>
-                                )}
-                            </pre>
+                            <FoldableJsonCode
+                                code={formattedOutput}
+                                dark={darkEditor}
+                                wrapLines={wrapLines}
+                                emptyMessage={
+                                    validation.valid
+                                        ? "Empty result"
+                                        : "Fix syntax errors on the left (or click Auto-Fix) to preview formatted JSON."
+                                }
+                            />
                         </div>
                     </div>
                 </div>
