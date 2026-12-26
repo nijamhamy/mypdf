@@ -48,6 +48,7 @@ const PAGE_DATES: Record<string, string> = {
     '/crop-pdf': '2026-12-14',
     '/booklet-nup-pdf': '2026-12-14',
     '/markdown-to-pdf': '2026-12-14',
+    '/audio-converter': '2026-12-26',
 };
 
 

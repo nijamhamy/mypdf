@@ -25,6 +25,7 @@ import {
   Crop,
   BookOpen,
   FileCode2,
+  Music,
   type LucideIcon,
 } from "lucide-react";
 
@@ -68,6 +69,73 @@ export const CATEGORY_LABELS: Record<ToolCategory, string> = {
 };
 
 export const TOOLS: ToolInfo[] = [
+  {
+    id: "audio-converter",
+    title: "Audio Converter & Studio",
+    href: "/audio-converter",
+    category: "convert",
+    short: "Convert MP3, WAV, M4A, OGG, FLAC, and video files to MP3 (up to 320 kbps), lossless WAV (16/24-bit), AIFF, or WebM Opus — with waveform trim, normalize, speed, fades, ID3 tags & batch ZIP.",
+    points: [
+      "Convert any browser-playable audio or video (MP4, WebM, MOV) into MP3, WAV (16/24-bit), AIFF, or WebM Opus",
+      "Pro studio DSP: interactive waveform trim, Auto-Normalize (-1 dB), volume boost, fade in/out, playback speed, reverse & Mono/Stereo",
+      "Batch convert multiple tracks at once with ID3v2 MP3 metadata editor and 1-click ZIP download — 100% local in your browser",
+    ],
+    keywords: [
+      "audio converter",
+      "mp3 converter",
+      "wav to mp3",
+      "mp4 to mp3",
+      "video to mp3",
+      "m4a to mp3",
+      "ogg to mp3",
+      "flac to mp3",
+      "audio trimmer",
+      "normalize audio online",
+      "free browser audio converter",
+    ],
+    icon: Music,
+    iconColor: "text-fuchsia-700",
+    cardBg: "bg-fuchsia-50",
+    badge: "Pro Studio",
+    seoTitle: "Free Online Audio Converter – MP3, WAV, AIFF, WebM & Video to MP3",
+    seoDescription:
+      "Convert audio and video files to MP3 (64–320 kbps), lossless 16/24-bit WAV, AIFF, or WebM Opus directly in your browser. Includes waveform trimming, auto-normalize, fade in/out, speed control, ID3 tags, and batch ZIP export.",
+    intro:
+      "Convert music, voice notes, podcasts, and video soundtracks without uploading a single byte to a server. Decode MP3, WAV, M4A, AAC, OGG, FLAC, WebM, and MP4/MOV video tracks locally, polish them with studio DSP controls, and export crisp MP3, lossless WAV, AIFF, or WebM Opus files.",
+    useCases: [
+      "Extract MP3 audio from MP4, WebM, or MOV screen recordings and phone videos without installing software",
+      "Convert large studio WAV or FLAC masters into lightweight 192–320 kbps MP3s with embedded Title/Artist ID3 tags",
+      "Trim podcast intros/outros on a live waveform, auto-normalize quiet voice memos to -1 dB, and add smooth fade-in/fade-out",
+      "Batch-convert an entire folder of audio clips into uniform Mono 16 kHz / 44.1 kHz tracks and download them as one ZIP",
+    ],
+    tips: [
+      "Use 192 kbps or 320 kbps MP3 for music, and 96–128 kbps Mono MP3 for voice memos or podcasts to cut file size in half.",
+      "Turn on Auto-Normalize (-1 dB) when converting quiet phone recordings so speech sounds clear without clipping.",
+      "You can drop MP4 or WebM video files directly into the converter to extract only the audio track as MP3 or WAV.",
+    ],
+    limitations: [
+      "Input formats depend on your browser's built-in media decoders (Chrome, Edge, Safari, and Firefox support MP3, WAV, M4A/AAC, OGG, FLAC, WebM, and MP4 audio).",
+      "Very long multi-hour uncompressed audio files require more browser RAM during offline DSP rendering.",
+    ],
+    faqs: [
+      {
+        q: "Are my audio or video files uploaded to any server?",
+        a: "No. Decoding, waveform rendering, DSP effects (trim, normalize, fade, speed), and MP3/WAV/AIFF/WebM encoding all run locally inside your browser tab.",
+      },
+      {
+        q: "Can I extract MP3 audio from an MP4 video?",
+        a: "Yes. Drop an MP4, WebM, or MOV video file into the Audio Converter, choose MP3 (64–320 kbps), and click Convert — only the audio track is extracted and encoded.",
+      },
+      {
+        q: "What output formats and bitrates are supported?",
+        a: "You can export MP3 (64, 96, 128, 192, 256, or 320 kbps with ID3v2 tags), lossless WAV (16-bit or 24-bit PCM), lossless AIFF (16-bit PCM), and WebM Opus.",
+      },
+      {
+        q: "Can I convert multiple audio files at once?",
+        a: "Yes. Drop multiple audio or video files into the queue, apply your chosen format and studio settings, and click Convert All to download every track individually or in a single ZIP archive.",
+      },
+    ],
+  },
   {
     id: "dark-mode-pdf",
     title: "Dark Mode PDF Inverter",

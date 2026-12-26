@@ -5,7 +5,7 @@ export const TOOL_GROUPS = [
     { id: "organize", label: "Organize PDFs", icon: Files, color: "bg-rose-100 text-rose-800", border: "border-rose-200",
         ids: ["merge-pdf", "split-pdf", "compress-pdf", "rotate-pdf", "page-numbers", "crop-pdf", "booklet-nup-pdf"] },
     { id: "convert", label: "Convert files", icon: ArrowRightLeft, color: "bg-blue-100 text-blue-800", border: "border-blue-200",
-        ids: ["black-white-pdf", "dark-mode-pdf", "pdf-to-word", "jpg-to-pdf", "pdf-to-jpg"] },
+        ids: ["audio-converter", "black-white-pdf", "dark-mode-pdf", "pdf-to-word", "jpg-to-pdf", "pdf-to-jpg"] },
     { id: "edit", label: "Edit & sign", icon: PenLine, color: "bg-violet-100 text-violet-800", border: "border-violet-200",
         ids: ["edit-pdf", "sign-pdf", "redact-pdf", "compare-pdf", "watermark-pdf", "flatten-pdf"] },
     { id: "scan", label: "Scan & OCR", icon: ScanText, color: "bg-teal-100 text-teal-800", border: "border-teal-200",
@@ -23,6 +23,7 @@ const assigned = new Set<string>(TOOL_GROUPS.flatMap(({ ids }) => [...ids]));
 const unassigned = TOOLS.filter(({ id }) => !assigned.has(id));
 
 const aliases: Record<string, string> = {
+    "audio-converter": "audio mp3 wav aiff flac ogg m4a aac webm opus mp4 to mp3 video to audio music converter trimmer normalize fade speed id3 batch",
     "dark-mode-pdf": "dark mode invert night reading oled black sepia eye friendly study",
     "redact-pdf": "redact blackout censor hide sensitive bank account mask permanent",
     "compare-pdf": "compare diff difference contract side by side visual text changes",

@@ -1,8 +1,8 @@
-# MyPDF — 27 Free Browser-Only PDF, Document & Developer Tools
+# MyPDF — 28 Free Browser-Only PDF, Audio, Document & Developer Tools
 
 **Live Website:** [https://mypdf.site](https://mypdf.site)
 
-**MyPDF** (`mypdf.site`) is a privacy-first suite of **27 free online PDF, document, and developer utilities** built with Next.js, TypeScript, Tailwind CSS, `pdf-lib`, `pdfjs-dist`, and `tesseract.js`.
+**MyPDF** (`mypdf.site`) is a privacy-first suite of **28 free online PDF, audio, document, and developer utilities** built with Next.js, TypeScript, Tailwind CSS, `pdf-lib`, `pdfjs-dist`, `tesseract.js`, and Web Audio / `lamejs`.
 
 Every tool runs **100% locally inside your web browser**—your PDFs, bank statements, contracts, IDs, and JSON payloads are **never uploaded to any server**, require **no signup**, and have **no watermarks or daily limits**.
 
@@ -24,6 +24,7 @@ Every tool runs **100% locally inside your web browser**—your PDFs, bank state
 ### Convert Files
 | Tool | Description | Live Link |
 | :--- | :--- | :--- |
+| **Audio Converter & Studio** | Convert audio & video (MP4/MOV/WebM) to MP3 (64–320 kbps), WAV (16/24-bit), AIFF, or WebM Opus with waveform trim, normalize, speed, fades, ID3 tags & batch ZIP | [mypdf.site/audio-converter](https://mypdf.site/audio-converter) |
 | **Black & White PDF Book Converter** | Turn 150+ page color PDF books & images into crisp, print-ready 1-bit B&W or grayscale | [mypdf.site/black-white-pdf](https://mypdf.site/black-white-pdf) |
 | **Dark Mode PDF Inverter** | Convert bright white PDFs into OLED Black, Charcoal, Midnight, Amber Night, or Sepia with photo preservation | [mypdf.site/dark-mode-pdf](https://mypdf.site/dark-mode-pdf) |
 | **PDF to Word (.docx)** | Convert digital or scanned PDFs (with 40+ language OCR) into editable Word documents | [mypdf.site/pdf-to-word](https://mypdf.site/pdf-to-word) |
