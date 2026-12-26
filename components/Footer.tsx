@@ -15,7 +15,7 @@ const groups = [
             ["/redact-pdf", "Redact PDF"], ["/compare-pdf", "Compare PDF"],
             ["/crop-pdf", "Crop PDF"], ["/booklet-nup-pdf", "Booklet / N-Up"],
             ["/markdown-to-pdf", "Markdown to PDF"], ["/json-formatter", "JSON Formatter"],
-            ["/audio-converter", "Audio Converter"],
+            ["/audio-converter", "Audio Converter"], ["/ai-prompt-studio", "AI Prompt & HD Photo"],
         ],
     },
     {

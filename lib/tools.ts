@@ -26,6 +26,7 @@ import {
   BookOpen,
   FileCode2,
   Music,
+  Sparkles,
   type LucideIcon,
 } from "lucide-react";
 
@@ -69,6 +70,65 @@ export const CATEGORY_LABELS: Record<ToolCategory, string> = {
 };
 
 export const TOOLS: ToolInfo[] = [
+  {
+    id: "ai-prompt-studio",
+    title: "AI Prompt Studio & HD Photo Enhancer",
+    href: "/ai-prompt-studio",
+    category: "edit",
+    short: "Enhance old or blurry photos to 2×–4× HD locally in your browser, plus build scored image & task prompts for Google Gemini, ChatGPT, Claude, and Midjourney.",
+    points: [
+      "Instant browser-side Old Photo → HD Enhancer with 2×–4× upscale, unsharp-mask clarity, de-yellowing, auto-levels, denoise & Before/After split slider",
+      "AI Image Prompt Builder for 4K photo restoration, cinematic scenes, YouTube thumbnails & product shots with live Prompt Quality Score",
+      "Global AI Helper Hub with customizable fill-in-the-blank templates and 1-click launch for Gemini, ChatGPT & Claude",
+    ],
+    keywords: [
+      "ai prompt generator",
+      "old photo to hd",
+      "photo enhancer online free",
+      "ai photo restoration prompt",
+      "gemini prompt builder",
+      "chatgpt prompt helper",
+      "claude prompt templates",
+      "upscale image to 4k hd",
+      "midjourney prompt generator",
+    ],
+    icon: Sparkles,
+    iconColor: "text-indigo-700",
+    cardBg: "bg-indigo-50",
+    badge: "AI + HD",
+    seoTitle: "AI Prompt Studio & Old Photo to HD Enhancer – Gemini, ChatGPT & Claude Helper",
+    seoDescription:
+      "Restore old or blurry photos to crisp 2×–4× HD locally in your browser, and craft high-scoring image & writing prompts for Google Gemini, ChatGPT, Claude, and Midjourney.",
+    intro:
+      "Combine instant client-side HD photo restoration with a global AI Prompt Studio built for Google Gemini, ChatGPT, Claude, and Midjourney. Upscale and de-yellow old photos privately on your device, or generate structured, high-scoring prompts for 4K photo restoration, coding, SEO writing, resumes, and viral content.",
+    useCases: [
+      "Upscale faded, blurry, or yellowed family photos to 2×–4× HD with auto-levels and unsharp-mask clarity without uploading them",
+      "Generate identity-preserving 4K restoration and B&W colorization prompts to use with Google Gemini or ChatGPT image uploads",
+      "Build cinematic, product, or YouTube thumbnail prompts with exact lens, lighting, and negative-prompt controls",
+      "Customize proven templates for SEO articles, viral Shorts scripts, senior code debugging, ATS resume bullets, and fast exam learning",
+    ],
+    tips: [
+      "For old faded scans, try the 'Restore Old Faded Photo' preset first, then fine-tune Warmth / De-Yellow to remove amber aging tint.",
+      "Always keep 'Lock Facial Identity (100%)' enabled when writing old-photo restoration prompts for Gemini or ChatGPT so the AI preserves the real face.",
+    ],
+    limitations: [
+      "The built-in browser HD enhancer performs deterministic local upscaling, denoising, auto-levels, and edge sharpening—it does not invent missing facial features; pair it with the AI restoration prompt tab in Gemini or ChatGPT for generative reconstruction.",
+    ],
+    faqs: [
+      {
+        q: "Are my old photos uploaded to any server in the HD Photo Enhancer?",
+        a: "No. All upscaling (2×–4×), auto-levels, de-yellowing, denoising, and unsharp-mask sharpening run 100% locally on an HTML5 Canvas inside your browser.",
+      },
+      {
+        q: "Does this AI Prompt Studio work with Gemini, ChatGPT, Claude, and Midjourney?",
+        a: "Yes. Every prompt is structured for universal compatibility across Google Gemini, OpenAI ChatGPT, Anthropic Claude, and Midjourney, with 1-click Copy and direct launch buttons.",
+      },
+      {
+        q: "How do I turn a blurry old photo into 4K HD using both tabs?",
+        a: "First, clean and upscale the photo locally in the Old Photo → HD Enhancer tab and download it. Next, copy the 'Restore Old / Blurry Photo to 4K HD' prompt from the AI Image Prompt Studio tab and upload your photo with that prompt in Gemini or ChatGPT.",
+      },
+    ],
+  },
   {
     id: "audio-converter",
     title: "Audio Converter & Studio",

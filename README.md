@@ -1,8 +1,8 @@
-# MyPDF — 28 Free Browser-Only PDF, Audio, Document & Developer Tools
+# MyPDF — 29 Free Browser-Only PDF, Audio, AI & Developer Tools
 
 **Live Website:** [https://mypdf.site](https://mypdf.site)
 
-**MyPDF** (`mypdf.site`) is a privacy-first suite of **28 free online PDF, audio, document, and developer utilities** built with Next.js, TypeScript, Tailwind CSS, `pdf-lib`, `pdfjs-dist`, `tesseract.js`, and Web Audio / `lamejs`.
+**MyPDF** (`mypdf.site`) is a privacy-first suite of **29 free online PDF, audio, AI, document, and developer utilities** built with Next.js, TypeScript, Tailwind CSS, `pdf-lib`, `pdfjs-dist`, `tesseract.js`, and Web Audio / `lamejs`.
 
 Every tool runs **100% locally inside your web browser**—your PDFs, bank statements, contracts, IDs, and JSON payloads are **never uploaded to any server**, require **no signup**, and have **no watermarks or daily limits**.
 
@@ -53,6 +53,7 @@ Every tool runs **100% locally inside your web browser**—your PDFs, bank state
 | **Image Sheet Maker** | Arrange passport photos or multiple image copies cleanly on printable A4/Letter sheets | [mypdf.site/image-sheet](https://mypdf.site/image-sheet) |
 | **JSON Formatter & Dev Workbench** | VS Code–style code folding, Auto-Fix, Tree Explorer, JSONPath, Diff & TS/YAML/CSV/XML/Schema export | [mypdf.site/json-formatter](https://mypdf.site/json-formatter) |
 | **Markdown to Styled PDF** | Convert `.md` files & AI notes with GFM tables and code blocks across 5 print themes | [mypdf.site/markdown-to-pdf](https://mypdf.site/markdown-to-pdf) |
+| **AI Prompt Studio & HD Photo Enhancer** | Local 2×–4× Old Photo → HD upscaler/restorer + scored prompt studio for Gemini, ChatGPT, Claude & Midjourney | [mypdf.site/ai-prompt-studio](https://mypdf.site/ai-prompt-studio) |
 
 ---
 

@@ -12,8 +12,8 @@ export const TOOL_GROUPS = [
         ids: ["paperluma-scan", "ocr-pdf-image"] },
     { id: "create", label: "Create documents", icon: LayoutTemplate, color: "bg-amber-100 text-amber-900", border: "border-amber-200",
         ids: ["invoice-maker", "resume-cv-builder", "certificate-maker", "qr-code-generator", "image-sheet"] },
-    { id: "developer", label: "Developer tools", icon: Braces, color: "bg-emerald-100 text-emerald-800", border: "border-emerald-200",
-        ids: ["json-formatter", "markdown-to-pdf"] },
+    { id: "developer", label: "Developer & AI tools", icon: Braces, color: "bg-emerald-100 text-emerald-800", border: "border-emerald-200",
+        ids: ["ai-prompt-studio", "json-formatter", "markdown-to-pdf"] },
 ] as const;
 
 export type DirectoryGroup = typeof TOOL_GROUPS[number]["id"];
@@ -23,6 +23,7 @@ const assigned = new Set<string>(TOOL_GROUPS.flatMap(({ ids }) => [...ids]));
 const unassigned = TOOLS.filter(({ id }) => !assigned.has(id));
 
 const aliases: Record<string, string> = {
+    "ai-prompt-studio": "ai helper prompt builder gemini chatgpt claude midjourney old photo to hd restore upscale blurry photo enhance image generator",
     "audio-converter": "audio mp3 wav aiff flac ogg m4a aac webm opus mp4 to mp3 video to audio music converter trimmer normalize fade speed id3 batch",
     "dark-mode-pdf": "dark mode invert night reading oled black sepia eye friendly study",
     "redact-pdf": "redact blackout censor hide sensitive bank account mask permanent",
