@@ -77,6 +77,18 @@ function toDate(value: string | null | undefined, fallback: Date): Date {
     return Number.isNaN(d.getTime()) ? fallback : d;
 }
 
+function xmlSafeImageUrl(url: string | null | undefined): string | null {
+    if (!url) return null;
+    const trimmed = url.trim();
+    if (!/^https?:\/\//i.test(trimmed)) return null;
+    return trimmed
+        .replace(/&(?!(?:amp|lt|gt|quot|apos);)/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&apos;');
+}
+
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const epoch = new Date(0);
@@ -107,13 +119,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }
 
 
-    const postEntries: MetadataRoute.Sitemap = posts.map((post) => ({
-        url: `${SITE_URL}/blogs/${post.slug}`,
-        lastModified: toDate(post.updated ?? post.published, epoch),
-        changeFrequency: 'monthly',
-        priority: 0.8,
-        ...(post.image ? { images: [post.image] } : {}),
-    }));
+    const postEntries: MetadataRoute.Sitemap = posts.map((post) => {
+        const safeImage = xmlSafeImageUrl(post.image);
+        return {
+            url: `${SITE_URL}/blogs/${post.slug}`,
+            lastModified: toDate(post.updated ?? post.published, epoch),
+            changeFrequency: 'monthly',
+            priority: 0.8,
+            ...(safeImage ? { images: [safeImage] } : {}),
+        };
+    });
 
 
     const newest = posts.reduce<Date>((max, p) => {
