@@ -8,14 +8,15 @@ const groups = [
         links: [
             ["/pdf-converter", "All tools"], ["/merge-pdf", "Merge PDF"],
             ["/split-pdf", "Split PDF"], ["/compress-pdf", "Compress PDF"],
-            ["/pdf-to-word", "PDF to Word"], ["/pdf-to-jpg", "PDF to JPG"],
+            ["/pdf-to-word", "PDF to Word"], ["/pdf-to-excel", "PDF to Excel"], ["/pdf-to-jpg", "PDF to JPG"],
             ["/jpg-to-pdf", "JPG to PDF"], ["/edit-pdf", "Edit PDF"],
             ["/sign-pdf", "Sign PDF"], ["/ocr-pdf-image", "OCR PDF"],
             ["/black-white-pdf", "Black & White PDF"], ["/dark-mode-pdf", "Dark Mode PDF"],
-            ["/redact-pdf", "Redact PDF"], ["/compare-pdf", "Compare PDF"],
-            ["/crop-pdf", "Crop PDF"], ["/booklet-nup-pdf", "Booklet / N-Up"],
+            ["/redact-pdf", "Redact PDF"], ["/sanitize-pdf", "Sanitize PDF"], ["/compare-pdf", "Compare PDF"],
+            ["/crop-pdf", "Crop PDF"], ["/pdf-bookmarks", "PDF Bookmarks"], ["/booklet-nup-pdf", "Booklet / N-Up"],
             ["/markdown-to-pdf", "Markdown to PDF"], ["/json-formatter", "JSON Formatter"],
             ["/audio-converter", "Audio Converter"], ["/ai-prompt-studio", "AI Prompt & HD Photo"],
+            ["/pdf-study-cards", "PDF Flashcards"],
         ],
     },
     {

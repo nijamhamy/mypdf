@@ -27,6 +27,10 @@ import {
   FileCode2,
   Music,
   Sparkles,
+  FileSpreadsheet,
+  ShieldCheck,
+  BookMarked,
+  GraduationCap,
   type LucideIcon,
 } from "lucide-react";
 
@@ -70,6 +74,220 @@ export const CATEGORY_LABELS: Record<ToolCategory, string> = {
 };
 
 export const TOOLS: ToolInfo[] = [
+  {
+    id: "pdf-study-cards",
+    title: "PDF to Study Flashcards & Anki",
+    href: "/pdf-study-cards",
+    category: "convert",
+    short: "Turn lecture PDFs & textbooks into interactive flip flashcards, Anki (.txt/.tsv) & Quizlet decks, and printable 8-per-page Cut-Out A4 Study Cards PDF — 100% free & browser-only.",
+    points: [
+      "Smart local extractor detects Definitions, Heading Concepts, Q&A Pairs & Cloze Fill-in-the-Blank cards with zero AI paywalls or uploads",
+      "Interactive Flip-Card Study Mode with Mastery progress bar, Shuffle, Review Again / Got It & full Deck Editor",
+      "Export Anki-ready .txt decks (with tags), 1-click Quizlet copy, JSON, or printable cut-out A4 Flashcards PDF",
+    ],
+    keywords: [
+      "pdf to flashcards free",
+      "pdf to anki deck generator",
+      "convert pdf to quizlet",
+      "study cards from pdf",
+      "printable flashcards from pdf",
+      "lecture notes to flashcards",
+      "free exam flashcard maker",
+    ],
+    icon: GraduationCap,
+    iconColor: "text-purple-700",
+    cardBg: "bg-purple-50",
+    badge: "Student Pro",
+    seoTitle: "PDF to Study Flashcards, Anki & Quizlet Deck Generator – Free Offline Tool",
+    seoDescription:
+      "Convert textbooks, lecture slides, and exam PDFs into interactive flip flashcards, Anki (.txt) & Quizlet decks, and printable cut-out A4 flashcards PDF 100% locally in your browser.",
+    intro:
+      "Turn dense university lecture slides, medical/law notes, and textbook chapters into active-recall flashcards in seconds—no monthly AI subscription, no signup, and no file uploads.",
+    useCases: [
+      "Generate Anki and Quizlet study decks directly from university lecture PDFs and exam prep guides",
+      "Practice active recall right in your browser using Flip Study Mode with live Mastery tracking",
+      "Print neat 8-per-page A4 cut-out paper flashcards with dashed cut lines for offline exam revision",
+    ],
+    tips: [
+      "In Anki Desktop, click File → Import, choose the downloaded -anki-deck.txt file, and keep Tab separator enabled—tags and page numbers import automatically.",
+      "Switch to Edit All Cards to trim, merge, or add your own custom exam questions before exporting to Anki or Printable PDF.",
+    ],
+    limitations: [
+      "Works on digital PDFs with selectable text. For photographed handwritten notes or scanned textbooks, run our OCR PDF tool first.",
+    ],
+    faqs: [
+      {
+        q: "How do I import the generated deck into Anki?",
+        a: "Click 'Export Anki Deck (.txt)', open Anki Desktop or AnkiDroid, choose Import, and select the file. It uses Anki's native #separator:tab header with automatic page and topic tags.",
+      },
+      {
+        q: "Does this require an AI API key or paid account?",
+        a: "No. Everything runs 100% locally in your browser using fast structural heading, definition, Q&A, and cloze extraction—completely free with unlimited PDFs.",
+      },
+    ],
+  },
+  {
+    id: "pdf-bookmarks",
+    title: "PDF Bookmark & TOC Editor",
+    href: "/pdf-bookmarks",
+    category: "organize",
+    short: "Add, edit, nest, reorder, or auto-detect PDF chapter bookmarks and insert a clickable Table of Contents page at Page 1 — free Adobe Acrobat alternative running 100% locally.",
+    points: [
+      "Reads existing PDF /Outlines automatically + 1-click Auto-Detect Headings scanner for chapters & sub-sections",
+      "3-level nested bookmark tree (H1 → H2 → H3), Bulk Paste outline import, and Page-Interval generator",
+      "Optional clickable Table of Contents page inserted at Page 1 with dot leaders + standard sidebar bookmarks for Chrome, Acrobat, Preview & Kindle",
+    ],
+    keywords: [
+      "add bookmarks to pdf free",
+      "pdf bookmark editor online",
+      "create table of contents in pdf",
+      "clickable toc pdf generator",
+      "pdf outline editor",
+      "edit pdf chapters without acrobat",
+      "ebook pdf bookmarks tool",
+    ],
+    icon: BookMarked,
+    iconColor: "text-blue-700",
+    cardBg: "bg-blue-50",
+    badge: "Acrobat Pro Free",
+    seoTitle: "PDF Bookmark & Clickable Table of Contents Editor – Free Online (No Acrobat)",
+    seoDescription:
+      "Add, edit, nest, or auto-detect PDF bookmarks and generate a clickable Table of Contents page 100% locally in your browser. Works in Chrome, Adobe Acrobat, Apple Preview, and Kindle.",
+    intro:
+      "Organize long eBooks, university theses, legal binders, and merged reports with clickable sidebar bookmarks and a formatted Table of Contents page—without paying for Adobe Acrobat Pro or uploading your document.",
+    useCases: [
+      "Add clickable chapter bookmarks and a Table of Contents page to a university thesis, dissertation, or study guide",
+      "Auto-detect headings across a 100-page merged legal binder or corporate handbook in one click",
+      "Fix broken or missing PDF outlines before reading on Kindle, iPad GoodNotes, Notability, or Apple Preview",
+    ],
+    tips: [
+      "Use the Bulk Paste button to paste a full list of 'Chapter Title | Page' lines (indent with 2 spaces for sub-chapters).",
+      "When 'Insert clickable Table of Contents page at Page 1' is checked, all bookmark page numbers are automatically shifted so every link lands on the exact right page.",
+    ],
+    limitations: [
+      "Auto-Detect Headings works best on digital PDFs with embedded text and clear heading font sizes; for scanned books, you can add or bulk-paste bookmarks manually.",
+    ],
+    faqs: [
+      {
+        q: "Will these PDF bookmarks work in Adobe Acrobat, Chrome, Apple Preview, and GoodNotes?",
+        a: "Yes. The tool writes a standard ISO PDF /Outlines tree and sets PageMode to UseOutlines so every major desktop, web, and tablet PDF reader shows your clickable bookmark sidebar.",
+      },
+      {
+        q: "Can it automatically create a clickable Table of Contents page inside the PDF?",
+        a: "Yes. Keep 'Insert a styled, clickable Table of Contents page at Page 1' checked, and it will generate a clean TOC page with clickable links and automatically adjust all destination page numbers.",
+      },
+    ],
+  },
+  {
+    id: "sanitize-pdf",
+    title: "PDF Privacy Scrubber & Audit",
+    href: "/sanitize-pdf",
+    category: "edit",
+    short: "Run a 0–100 Forensic Privacy Risk Audit on any PDF and permanently strip hidden Author metadata, XMP streams, comments, embedded JavaScript, tracking links & attachments locally.",
+    points: [
+      "Instant 0–100 Forensic Privacy Risk Score revealing exposed Author, Creator App, Producer, XMP XML streams, review comments, external URLs & embedded scripts",
+      "1-Click Presets (Maximum Stealth, Resume / HR Safe, Legal / Court Filing) plus granular toggles and optional clean Title/Author override",
+      "Before vs After verification + downloadable TXT Privacy Audit Report — 100% zero-knowledge in-browser processing",
+    ],
+    keywords: [
+      "remove pdf metadata online",
+      "pdf privacy scrubber",
+      "sanitize pdf free",
+      "strip author from pdf",
+      "remove javascript from pdf",
+      "clean hidden pdf comments",
+      "pdf forensic audit tool",
+      "legal pdf metadata remover",
+    ],
+    icon: ShieldCheck,
+    iconColor: "text-teal-700",
+    cardBg: "bg-teal-50",
+    badge: "Forensic Pro",
+    seoTitle: "PDF Privacy Scrubber & Forensic Metadata Audit – Remove Hidden PDF Data Free",
+    seoDescription:
+      "Inspect and scrub hidden Author names, Creator software, XMP edit history, comments, embedded JavaScript, and attachments from PDFs 100% locally in your browser with a 0–100 Privacy Risk Audit.",
+    intro:
+      "Every exported PDF quietly carries hidden fingerprints—your computer username, Word/Acrobat version, edit timestamps, XMP XML history, review comments, and sometimes embedded JavaScript or attachments. Audit and scrub all hidden leaks privately in your browser before sharing legal, HR, academic, or financial documents.",
+    useCases: [
+      "Sanitize legal contracts, court filings, and M&A briefs so internal author names and review comments never leak",
+      "Clean resumes, CVs, and freelance proposals before sending to recruiters or clients",
+      "Strip embedded JavaScript, OpenAction triggers, and hidden attachments from untrusted PDFs",
+    ],
+    tips: [
+      "Use 'Resume / HR Safe' to keep clickable portfolio and LinkedIn URLs while wiping hidden author metadata and comments.",
+      "Need to permanently black out visible account numbers or SSNs on the page itself? Pair this tool with our Permanent Redact PDF tool.",
+    ],
+    limitations: [
+      "Scrubbing removes hidden metadata, XMP streams, annotations, scripts, and attachments without altering visible text—to hide visible text on a page, use Redact PDF.",
+    ],
+    faqs: [
+      {
+        q: "Are my confidential legal or HR PDFs uploaded to a server?",
+        a: "Never. Both the forensic privacy audit and the metadata/script scrubbing run 100% locally inside your browser tab.",
+      },
+      {
+        q: "What hidden data does PDF Privacy Scrubber remove?",
+        a: "It removes Info dictionary metadata (Title, Author, Subject, Keywords, Creator, Producer, Creation/Modification Dates), hidden XMP XML metadata streams, comments/sticky notes/highlights, embedded JavaScript & OpenAction triggers, hidden embedded file attachments, and optionally links and AcroForm fields.",
+      },
+    ],
+  },
+  {
+    id: "pdf-to-excel",
+    title: "PDF to Excel & Bank Statement",
+    href: "/pdf-to-excel",
+    category: "convert",
+    short: "Convert PDF bank statements, invoices & tables into real Microsoft Excel (.xlsx), CSV, JSON, or Google Sheets 100% locally in your browser — zero server uploads.",
+    points: [
+      "Private Bank Statement Mode merges wrapped multi-line descriptions, strips repeated page headers, and converts currency values into real Excel numbers for SUM()",
+      "Live interactive spreadsheet preview lets you edit cells, delete noise rows, filter transactions, and combine all pages or keep per-page sheets",
+      "Export real styled .xlsx Excel workbooks, UTF-8 CSV, structured JSON, or 1-click Copy for Google Sheets with zero cloud uploads",
+    ],
+    keywords: [
+      "pdf to excel",
+      "bank statement pdf to excel",
+      "convert pdf table to csv",
+      "extract tables from pdf free",
+      "private pdf to xlsx converter",
+      "pdf to google sheets",
+      "invoice pdf to excel online",
+      "offline pdf to excel",
+    ],
+    icon: FileSpreadsheet,
+    iconColor: "text-emerald-700",
+    cardBg: "bg-emerald-50",
+    badge: "Privacy Pro",
+    seoTitle: "Private PDF to Excel & Bank Statement Converter (.XLSX / .CSV) – Zero Uploads",
+    seoDescription:
+      "Convert PDF bank statements, invoices, and tables to real Microsoft Excel (.xlsx), CSV, JSON, or Google Sheets 100% locally in your browser. Zero uploads, live cell editing, and real numeric cells.",
+    intro:
+      "Turn confidential PDF bank statements, credit card bills, invoices, and financial tables into clean Microsoft Excel (.xlsx) and CSV spreadsheets without ever uploading sensitive account numbers to a remote server.",
+    useCases: [
+      "Convert monthly bank statements into Excel (.xlsx) or CSV for budgeting, tax preparation, QuickBooks, or Xero accounting",
+      "Extract product price lists, supplier invoices, and financial reports into Google Sheets with 1-click TSV copy",
+      "Clean multi-page PDF statements by automatically stripping repeated page headers and merging wrapped transaction descriptions",
+    ],
+    tips: [
+      "If columns merge together on a dense statement, switch Column Gap Sensitivity to 'Tight' and click Re-Parse PDF.",
+      "Keep 'Convert currency to real Excel numbers' enabled so formulas like =SUM() work immediately when you open the .xlsx file in Excel.",
+    ],
+    limitations: [
+      "Works directly on digital PDFs containing embedded text (such as bank downloads and exported invoices). For scanned paper statements, run our OCR PDF tool first to create a searchable PDF.",
+    ],
+    faqs: [
+      {
+        q: "Is it safe to convert my bank statement PDF to Excel here?",
+        a: "Yes. Every step—PDF coordinate parsing, table alignment, cell editing, and .xlsx/.csv file generation—runs 100% inside your browser tab. Your bank statement is never uploaded to any server.",
+      },
+      {
+        q: "Does it export a real Microsoft Excel .xlsx file or just CSV?",
+        a: "Both! You can download a real multi-sheet or combined .xlsx Excel workbook (with styled headers, auto-sized columns, and real numeric cells for SUM formulas), as well as UTF-8 CSV, JSON, and 1-click Google Sheets copy.",
+      },
+      {
+        q: "What if my PDF bank statement is a scanned photo?",
+        a: "Scanned PDFs contain images instead of text coordinates. First run the file through our free browser-only OCR PDF & Image tool to add a text layer, then import it here.",
+      },
+    ],
+  },
   {
     id: "ai-prompt-studio",
     title: "AI Prompt Studio & HD Photo Enhancer",

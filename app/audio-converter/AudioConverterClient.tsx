@@ -570,7 +570,8 @@ export default function AudioConverterClient() {
       </div>
 
       {/* Drop Zone */}
-      <div
+      <label
+        htmlFor="audio-converter-file-input"
         onDragOver={(e) => {
           e.preventDefault();
           setDragActive(true);
@@ -581,27 +582,19 @@ export default function AudioConverterClient() {
           setDragActive(false);
           if (e.dataTransfer.files?.length) void addFiles(e.dataTransfer.files);
         }}
-        onClick={() => fileInputRef.current?.click()}
-        role="button"
-        tabIndex={0}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault();
-            fileInputRef.current?.click();
-          }
-        }}
-        className={`cursor-pointer rounded-2xl border-2 border-dashed p-6 text-center transition sm:p-8 ${
+        className={`block cursor-pointer rounded-2xl border-2 border-dashed p-6 text-center transition sm:p-8 ${
           dragActive
             ? "border-fuchsia-500 bg-fuchsia-50"
             : "border-gray-300 bg-gray-50/70 hover:border-fuchsia-400 hover:bg-fuchsia-50/40"
         }`}
       >
         <input
+          id="audio-converter-file-input"
           ref={fileInputRef}
           type="file"
           multiple
           accept="audio/*,video/mp4,video/webm,video/quicktime,.mp3,.wav,.m4a,.aac,.ogg,.flac,.webm,.mp4,.mov,.aiff,.opus"
-          className="hidden"
+          className="sr-only"
           onChange={(e) => {
             if (e.target.files?.length) {
               void addFiles(e.target.files);
@@ -618,7 +611,7 @@ export default function AudioConverterClient() {
         <p className="mt-1 text-xs text-gray-600 sm:text-sm">
           Supports MP3, WAV, M4A, AAC, OGG, FLAC, WebM, AIFF + extract audio from MP4 / MOV / WebM videos · Batch supported · 100% local
         </p>
-      </div>
+      </label>
 
       {/* Workspace Grid when files exist */}
       {tracks.length > 0 && (

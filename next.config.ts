@@ -17,6 +17,7 @@ const nextConfig: NextConfig = {
     reactStrictMode: true,
     poweredByHeader: false,
     compress: true,
+    allowedDevOrigins: ['10.26.142.172'],
 
     async redirects() {
         if (isLocal || siteHost.startsWith('www.')) return [];

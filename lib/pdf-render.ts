@@ -5,10 +5,7 @@ let workerReady = false;
 export async function loadPdfJsDocument(data: ArrayBuffer): Promise<PDFDocumentProxy> {
     const pdfjs = await import("pdfjs-dist");
     if (!workerReady) {
-        pdfjs.GlobalWorkerOptions.workerSrc = new URL(
-            "pdfjs-dist/build/pdf.worker.min.mjs",
-            import.meta.url
-        ).toString();
+        pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
         workerReady = true;
     }
     const task = pdfjs.getDocument({ data: new Uint8Array(data) });

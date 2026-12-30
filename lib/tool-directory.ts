@@ -3,15 +3,15 @@ import { TOOLS } from "./tools";
 
 export const TOOL_GROUPS = [
     { id: "organize", label: "Organize PDFs", icon: Files, color: "bg-rose-100 text-rose-800", border: "border-rose-200",
-        ids: ["merge-pdf", "split-pdf", "compress-pdf", "rotate-pdf", "page-numbers", "crop-pdf", "booklet-nup-pdf"] },
+        ids: ["merge-pdf", "split-pdf", "compress-pdf", "rotate-pdf", "page-numbers", "pdf-bookmarks", "crop-pdf", "booklet-nup-pdf"] },
     { id: "convert", label: "Convert files", icon: ArrowRightLeft, color: "bg-blue-100 text-blue-800", border: "border-blue-200",
-        ids: ["audio-converter", "black-white-pdf", "dark-mode-pdf", "pdf-to-word", "jpg-to-pdf", "pdf-to-jpg"] },
+        ids: ["pdf-to-excel", "audio-converter", "black-white-pdf", "dark-mode-pdf", "pdf-to-word", "jpg-to-pdf", "pdf-to-jpg"] },
     { id: "edit", label: "Edit & sign", icon: PenLine, color: "bg-violet-100 text-violet-800", border: "border-violet-200",
-        ids: ["edit-pdf", "sign-pdf", "redact-pdf", "compare-pdf", "watermark-pdf", "flatten-pdf"] },
+        ids: ["edit-pdf", "sign-pdf", "redact-pdf", "sanitize-pdf", "compare-pdf", "watermark-pdf", "flatten-pdf"] },
     { id: "scan", label: "Scan & OCR", icon: ScanText, color: "bg-teal-100 text-teal-800", border: "border-teal-200",
         ids: ["paperluma-scan", "ocr-pdf-image"] },
     { id: "create", label: "Create documents", icon: LayoutTemplate, color: "bg-amber-100 text-amber-900", border: "border-amber-200",
-        ids: ["invoice-maker", "resume-cv-builder", "certificate-maker", "qr-code-generator", "image-sheet"] },
+        ids: ["pdf-study-cards", "invoice-maker", "resume-cv-builder", "certificate-maker", "qr-code-generator", "image-sheet"] },
     { id: "developer", label: "Developer & AI tools", icon: Braces, color: "bg-emerald-100 text-emerald-800", border: "border-emerald-200",
         ids: ["ai-prompt-studio", "json-formatter", "markdown-to-pdf"] },
 ] as const;
@@ -23,6 +23,10 @@ const assigned = new Set<string>(TOOL_GROUPS.flatMap(({ ids }) => [...ids]));
 const unassigned = TOOLS.filter(({ id }) => !assigned.has(id));
 
 const aliases: Record<string, string> = {
+    "pdf-study-cards": "flashcards anki quizlet study notes exam revision student textbook printable cards cloze active recall",
+    "pdf-bookmarks": "bookmark bookmarks outline table of contents toc chapters ebook thesis binder acrobat clickable index",
+    "sanitize-pdf": "sanitize scrub metadata author xmp privacy audit security remove javascript comments legal clean hidden data",
+    "pdf-to-excel": "pdf to excel xlsx csv bank statement table extractor finance accounting invoice spreadsheet google sheets",
     "ai-prompt-studio": "ai helper prompt builder gemini chatgpt claude midjourney old photo to hd restore upscale blurry photo enhance image generator",
     "audio-converter": "audio mp3 wav aiff flac ogg m4a aac webm opus mp4 to mp3 video to audio music converter trimmer normalize fade speed id3 batch",
     "dark-mode-pdf": "dark mode invert night reading oled black sepia eye friendly study",

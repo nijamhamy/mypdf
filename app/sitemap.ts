@@ -50,6 +50,10 @@ const PAGE_DATES: Record<string, string> = {
     '/markdown-to-pdf': '2026-12-14',
     '/audio-converter': '2026-12-26',
     '/ai-prompt-studio': '2026-12-26',
+    '/pdf-to-excel': '2026-12-30',
+    '/sanitize-pdf': '2026-12-30',
+    '/pdf-bookmarks': '2026-12-30',
+    '/pdf-study-cards': '2026-12-30',
 };
 
 

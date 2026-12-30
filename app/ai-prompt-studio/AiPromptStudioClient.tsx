@@ -315,29 +315,22 @@ export default function AiPromptStudioClient() {
 
           {/* Upload Zone */}
           {!sourceUrl ? (
-            <div
-              onClick={() => fileInputRef.current?.click()}
+            <label
+              htmlFor="ai-photo-hd-file-input"
               onDragOver={(e) => e.preventDefault()}
               onDrop={(e) => {
                 e.preventDefault();
                 const file = e.dataTransfer.files?.[0];
                 if (file) handlePhotoSelect(file);
               }}
-              role="button"
-              tabIndex={0}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") {
-                  e.preventDefault();
-                  fileInputRef.current?.click();
-                }
-              }}
-              className="cursor-pointer rounded-2xl border-2 border-dashed border-gray-300 bg-gray-50/70 p-8 text-center transition hover:border-indigo-400 hover:bg-indigo-50/40 sm:p-12"
+              className="block cursor-pointer rounded-2xl border-2 border-dashed border-gray-300 bg-gray-50/70 p-8 text-center transition hover:border-indigo-400 hover:bg-indigo-50/40 sm:p-12"
             >
               <input
+                id="ai-photo-hd-file-input"
                 ref={fileInputRef}
                 type="file"
                 accept="image/*"
-                className="hidden"
+                className="sr-only"
                 onChange={(e) => {
                   const file = e.target.files?.[0];
                   if (file) handlePhotoSelect(file);
@@ -353,7 +346,7 @@ export default function AiPromptStudioClient() {
               <p className="mt-1 text-xs text-gray-600 sm:text-sm">
                 Instant 2×–4× HD upscaling, unsharp-mask clarity, de-yellowing, auto-levels &amp; denoise — 100% private in your browser
               </p>
-            </div>
+            </label>
           ) : (
             <div className="grid gap-6 lg:grid-cols-[1.3fr_0.9fr]">
               {/* Interactive Before / After Comparison */}
