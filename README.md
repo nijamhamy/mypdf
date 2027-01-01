@@ -1,8 +1,8 @@
-# MyPDF — 33 Free Browser-Only PDF, Audio, AI & Developer Tools
+# MyPDF — 34 Free Browser-Only PDF, Audio, AI & Developer Tools
 
 **Live Website:** [https://mypdf.site](https://mypdf.site)
 
-**MyPDF** (`mypdf.site`) is a privacy-first suite of **33 free online PDF, audio, AI, document, and developer utilities** built with Next.js, TypeScript, Tailwind CSS, `pdf-lib`, `pdfjs-dist`, `tesseract.js`, and Web Audio / `lamejs`.
+**MyPDF** (`mypdf.site`) is a privacy-first suite of **34 free online PDF, audio, AI, document, and developer utilities** (supporting 8 world languages including full Arabic RTL) built with Next.js, TypeScript, Tailwind CSS, `pdf-lib`, `pdfjs-dist`, `tesseract.js`, and Web Audio / `lamejs`.
 
 Every tool runs **100% locally inside your web browser**—your PDFs, bank statements, contracts, IDs, and JSON payloads are **never uploaded to any server**, require **no signup**, and have **no watermarks or daily limits**.
 
@@ -49,6 +49,7 @@ Every tool runs **100% locally inside your web browser**—your PDFs, bank state
 | :--- | :--- | :--- |
 | **OCR PDF & Image (40+ Languages)** | Extract text in English, Tamil, Arabic, Hindi & 40+ languages → Searchable PDF, DOCX, MD, JSON, TXT | [mypdf.site/ocr-pdf-image](https://mypdf.site/ocr-pdf-image) |
 | **PaperLuma Document Scanner** | Straighten & enhance document photos (with camera capture) into clean A4 PDFs | [mypdf.site/paperluma-scan](https://mypdf.site/paperluma-scan) |
+| **Auto-Deskew & Straighten PDF** | Automatically detect tilt (-12° to +12°) and straighten crooked scanned PDF pages with border cleanup | [mypdf.site/deskew-pdf](https://mypdf.site/deskew-pdf) |
 | **ATS Resume & CV Builder** | Live 0–100% ATS Score, Job Description Keyword Matcher, PDF & Word (`.docx`) export | [mypdf.site/resume-cv-builder](https://mypdf.site/resume-cv-builder) |
 | **Invoice Maker** | Multi-currency invoices with tax/VAT/GST, discounts, saved business profile, PDF, PNG & CSV | [mypdf.site/invoice-maker](https://mypdf.site/invoice-maker) |
 | **Certificate Maker** | 50 editable templates + Batch Certificate Generator (up to 50 names → ZIP) | [mypdf.site/certificate-maker](https://mypdf.site/certificate-maker) |

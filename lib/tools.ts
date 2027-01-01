@@ -31,6 +31,7 @@ import {
   ShieldCheck,
   BookMarked,
   GraduationCap,
+  Compass,
   type LucideIcon,
 } from "lucide-react";
 
@@ -74,6 +75,55 @@ export const CATEGORY_LABELS: Record<ToolCategory, string> = {
 };
 
 export const TOOLS: ToolInfo[] = [
+  {
+    id: "deskew-pdf",
+    title: "Auto-Deskew & Straighten PDF",
+    href: "/deskew-pdf",
+    category: "optimize",
+    short: "Automatically detect tilt (-12° to +12°) and straighten crooked scanned PDF pages to 0.0°, clean dark scanner edges, and boost readability — 100% locally in your browser.",
+    points: [
+      "Automatic per-page skew angle detection (-12° to +12°) plus 0.1° manual fine-tune slider and instant Before/After preview",
+      "Optional scan crispness contrast boost and clean dark scanner border removal",
+      "100% browser-only privacy—ideal for crooked contracts, receipts, and exam scans",
+    ],
+    keywords: [
+      "deskew pdf online free",
+      "straighten crooked pdf scan",
+      "fix tilted pdf pages",
+      "auto straighten scanned pdf",
+      "align crooked pdf free",
+      "clean scanned pdf borders",
+    ],
+    icon: Compass,
+    iconColor: "text-red-700",
+    cardBg: "bg-red-50",
+    badge: "Auto-Fix",
+    seoTitle: "Auto-Deskew & Straighten Crooked PDF Scans Online Free – Browser-Only",
+    seoDescription:
+      "Automatically detect tilt angles and straighten crooked scanned PDF pages to 0.0°, remove dark scanner borders, and boost scan clarity 100% locally in your browser.",
+    intro:
+      "Fix tilted, crooked, or sideways-fed office and phone scans automatically without uploading sensitive documents. Our local projection-profile skew detector calculates the exact angle of each page and straightens it cleanly.",
+    useCases: [
+      "Straighten crooked multi-page contracts, legal exhibits, and tax receipts fed through an office ADF scanner",
+      "Clean up dark scanner borders and boost text contrast before running OCR or printing",
+    ],
+    tips: [
+      "Auto-Detect Per Page works best on text-heavy scans; for pages with mostly photos or diagrams, switch to Manual Angle for 0.1° control.",
+    ],
+    limitations: [
+      "Straightening renders each page to an aligned high-DPI image inside the output PDF—run OCR afterwards if you also want selectable text.",
+    ],
+    faqs: [
+      {
+        q: "How does Auto-Deskew detect the crooked angle of each PDF page?",
+        a: "It analyzes horizontal text-line projection variance across -12° to +12° in 0.1° steps directly inside your browser to find the exact angle where text lines sit perfectly level.",
+      },
+      {
+        q: "Are my scanned PDFs uploaded to a server?",
+        a: "Never. Rendering, angle detection, rotation, border cleanup, and PDF assembly all run locally in your browser.",
+      },
+    ],
+  },
   {
     id: "pdf-study-cards",
     title: "PDF to Study Flashcards & Anki",

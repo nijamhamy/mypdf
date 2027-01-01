@@ -9,7 +9,7 @@ export const TOOL_GROUPS = [
     { id: "edit", label: "Edit & sign", icon: PenLine, color: "bg-violet-100 text-violet-800", border: "border-violet-200",
         ids: ["edit-pdf", "sign-pdf", "redact-pdf", "sanitize-pdf", "compare-pdf", "watermark-pdf", "flatten-pdf"] },
     { id: "scan", label: "Scan & OCR", icon: ScanText, color: "bg-teal-100 text-teal-800", border: "border-teal-200",
-        ids: ["paperluma-scan", "ocr-pdf-image"] },
+        ids: ["paperluma-scan", "deskew-pdf", "ocr-pdf-image"] },
     { id: "create", label: "Create documents", icon: LayoutTemplate, color: "bg-amber-100 text-amber-900", border: "border-amber-200",
         ids: ["pdf-study-cards", "invoice-maker", "resume-cv-builder", "certificate-maker", "qr-code-generator", "image-sheet"] },
     { id: "developer", label: "Developer & AI tools", icon: Braces, color: "bg-emerald-100 text-emerald-800", border: "border-emerald-200",
@@ -23,6 +23,7 @@ const assigned = new Set<string>(TOOL_GROUPS.flatMap(({ ids }) => [...ids]));
 const unassigned = TOOLS.filter(({ id }) => !assigned.has(id));
 
 const aliases: Record<string, string> = {
+    "deskew-pdf": "deskew straighten crooked tilted scan align level rotate fine angle scanner border clean",
     "pdf-study-cards": "flashcards anki quizlet study notes exam revision student textbook printable cards cloze active recall",
     "pdf-bookmarks": "bookmark bookmarks outline table of contents toc chapters ebook thesis binder acrobat clickable index",
     "sanitize-pdf": "sanitize scrub metadata author xmp privacy audit security remove javascript comments legal clean hidden data",

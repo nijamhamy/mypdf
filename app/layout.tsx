@@ -5,6 +5,7 @@ import { GoogleAnalytics } from '@next/third-parties/google';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import PageNavigationSpinner from '@/components/PageNavigationSpinner';
+import { LanguageProvider } from '@/components/LanguageProvider';
 import './globals.css';
 
 const inter = Inter({ subsets: ['latin'], display: 'swap' });
@@ -94,7 +95,7 @@ const siteJsonLd = {
       name: 'mypdf.site',
       alternateName: 'MyPDF',
       url: SITE_URL,
-      inLanguage: 'en',
+      inLanguage: ['en', 'ar', 'ta', 'es', 'fr', 'hi', 'de', 'pt'],
       description:
         'Free online PDF tools to merge, split, compress, rotate, watermark, number and convert PDF files without uploading them.',
       publisher: { '@id': `${SITE_URL}/#organization` },
@@ -111,7 +112,7 @@ const siteJsonLd = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
         {/* Keep as a plain <script>: next/script adds data-nscript, which AdSense warns about */}
         {ADSENSE_CLIENT && (
@@ -124,19 +125,21 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
 
       <body className={`${inter.className} bg-gray-50 text-gray-900 flex flex-col min-h-screen antialiased`}>
-        <a
-          href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:bg-white focus:text-blue-700 focus:font-semibold focus:px-4 focus:py-2 focus:rounded-lg focus:shadow-lg"
-        >
-          Skip to main content
-        </a>
+        <LanguageProvider>
+          <a
+            href="#main-content"
+            className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:start-3 focus:z-[100] focus:bg-white focus:text-red-700 focus:font-semibold focus:px-4 focus:py-2 focus:rounded-lg focus:shadow-lg"
+          >
+            Skip to main content
+          </a>
 
-        <Navbar />
-        <div id="main-content" tabIndex={-1} className="flex-grow">
-          {children}
-        </div>
-        <Footer />
-        <PageNavigationSpinner />
+          <Navbar />
+          <div id="main-content" tabIndex={-1} className="flex-grow">
+            {children}
+          </div>
+          <Footer />
+          <PageNavigationSpinner />
+        </LanguageProvider>
 
         <script
           type="application/ld+json"

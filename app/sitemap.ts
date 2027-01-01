@@ -54,17 +54,25 @@ const PAGE_DATES: Record<string, string> = {
     '/sanitize-pdf': '2026-12-30',
     '/pdf-bookmarks': '2026-12-30',
     '/pdf-study-cards': '2026-12-30',
+    '/deskew-pdf': '2027-01-02',
+    '/ar': '2027-01-02',
+    '/ta': '2027-01-02',
+    '/es': '2027-01-02',
+    '/fr': '2027-01-02',
+    '/hi': '2027-01-02',
+    '/de': '2027-01-02',
+    '/pt': '2027-01-02',
 };
 
-
 const STATIC_PATHS = [
-    '/', '/pdf-converter', '/features', '/faq', '/about', '/contact',
+    '/', '/ar', '/ta', '/es', '/fr', '/hi', '/de', '/pt',
+    '/pdf-converter', '/features', '/faq', '/about', '/contact',
     '/feedback', '/support-project', '/privacy', '/terms', '/disclaimer',
 ];
 
-
 const HIGH_PRIORITY = new Set([
-    '/', '/pdf-to-word', '/edit-pdf', '/merge-pdf', '/split-pdf',
+    '/', '/ar', '/ta', '/es', '/fr', '/hi', '/de', '/pt',
+    '/pdf-to-word', '/pdf-to-excel', '/edit-pdf', '/merge-pdf', '/split-pdf',
     '/compress-pdf', '/pdf-to-jpg', '/jpg-to-pdf',
 ]);
 
