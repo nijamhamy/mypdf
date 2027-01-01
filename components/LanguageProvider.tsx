@@ -22,8 +22,9 @@ const LanguageContext = createContext<LanguageContextValue>({
 });
 
 const STORAGE_KEY = "mypdf-site-lang";
-const CACHE_PREFIX = "mypdf-tr-v1:";
+const CACHE_PREFIX = "mypdf-tr-v2:";
 const SKIP_TAGS = new Set(["SCRIPT", "STYLE", "CODE", "PRE", "TEXTAREA", "INPUT", "NOSCRIPT", "SVG"]);
+const SEP = "\n§§§\n";
 
 function isValidLang(v: string | null): v is LangCode {
   return Boolean(v && LANGUAGES.some((l) => l.code === v));
@@ -32,9 +33,7 @@ function isValidLang(v: string | null): v is LangCode {
 function shouldAutoTranslate(text: string): boolean {
   const s = text.trim();
   if (s.length < 3 || s.length > 900) return false;
-  // Must contain at least 2 ASCII letters (skip pure numbers, symbols, already non-Latin text)
   if (!/[A-Za-z]{2,}/.test(s)) return false;
-  // Skip URLs, emails, filenames, and brand-only tokens
   if (/^(https?:\/\/|mailto:|www\.)/i.test(s)) return false;
   if (/^(mypdf\.site|MyPDF|PDF|JSON|CSV|XLSX|MP3|WAV|AIFF|WebM|OCR|ATS|QR|RTL|EN|AR|TA|ES|FR|HI|DE|PT)$/i.test(s)) {
     return false;
@@ -55,11 +54,10 @@ function loadLangCache(lang: string): Record<string, string> {
 
 function saveLangCache(lang: string, cache: Record<string, string>) {
   try {
-    // Keep cache bounded (~600 entries per language)
     const keys = Object.keys(cache);
-    if (keys.length > 650) {
+    if (keys.length > 700) {
       const trimmed: Record<string, string> = {};
-      for (const k of keys.slice(keys.length - 500)) trimmed[k] = cache[k];
+      for (const k of keys.slice(keys.length - 550)) trimmed[k] = cache[k];
       window.localStorage.setItem(`${CACHE_PREFIX}${lang}`, JSON.stringify(trimmed));
       return;
     }
@@ -67,6 +65,42 @@ function saveLangCache(lang: string, cache: Record<string, string>) {
   } catch {
     // ignore storage quota
   }
+}
+
+async function translateSingleBrowser(text: string, target: string): Promise<string> {
+  const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=${encodeURIComponent(target)}&dt=t&q=${encodeURIComponent(text)}`;
+  const res = await fetch(url);
+  if (!res.ok) return text;
+  const data = (await res.json()) as unknown;
+  if (!Array.isArray(data) || !Array.isArray(data[0])) return text;
+  return (
+    (data[0] as unknown[])
+      .map((seg) => (Array.isArray(seg) && typeof seg[0] === "string" ? seg[0] : ""))
+      .join("")
+      .trim() || text
+  );
+}
+
+async function translateBatchBrowser(items: string[], target: string): Promise<string[]> {
+  if (items.length === 0) return [];
+  if (items.length === 1) {
+    return [await translateSingleBrowser(items[0], target)];
+  }
+  const joined = items.join(SEP);
+  const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=${encodeURIComponent(target)}&dt=t&q=${encodeURIComponent(joined)}`;
+  const res = await fetch(url);
+  if (!res.ok) return items;
+  const data = (await res.json()) as unknown;
+  if (!Array.isArray(data) || !Array.isArray(data[0])) return items;
+  const full = (data[0] as unknown[])
+    .map((seg) => (Array.isArray(seg) && typeof seg[0] === "string" ? seg[0] : ""))
+    .join("");
+  const parts = full.split(/\s*§§§\s*/);
+  if (parts.length === items.length) {
+    return parts.map((p, idx) => p.trim() || items[idx]);
+  }
+  // Safe fallback to parallel individual requests if separator drifted
+  return Promise.all(items.map((item) => translateSingleBrowser(item, target).catch(() => item)));
 }
 
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
@@ -96,7 +130,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
-  // Sync <html lang="..." dir="rtl|ltr"> + full-page 2-pass translation across ALL pages
+  // Sync <html lang="..." dir="rtl|ltr"> + browser-direct 2-pass full-page translation across ALL pages
   useEffect(() => {
     const meta = getLangMeta(lang);
     document.documentElement.lang = meta.code;
@@ -152,7 +186,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
             const dictHit = lookup.get(trimmed.toLowerCase());
             if (dictHit) {
               applyTranslationToNode(node, base, dictHit);
-            } else if (cache[trimmed]) {
+            } else if (cache[trimmed] && cache[trimmed] !== trimmed) {
               applyTranslationToNode(node, base, cache[trimmed]);
             } else if (shouldAutoTranslate(trimmed) && !inflightSet.has(trimmed)) {
               const list = pendingNodes.get(trimmed) ?? [];
@@ -164,7 +198,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
         node = walker.nextNode() as Text | null;
       }
 
-      // Pass 2: Full-content translation via /api/translate for remaining paragraphs/FAQs/guides
+      // Pass 2: Browser-direct batched translation (works on Netlify without AWS datacenter IP blocking!)
       const missingKeys = Array.from(pendingNodes.keys());
       if (missingKeys.length === 0 || cancelled) return;
 
@@ -172,42 +206,53 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
       setIsTranslating(true);
 
       try {
-        // Process in chunks of 45 unique strings per request
-        for (let i = 0; i < missingKeys.length; i += 45) {
-          if (cancelled) break;
-          const chunk = missingKeys.slice(i, i + 45);
-          const res = await fetch("/api/translate", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ target: lang, texts: chunk }),
-          });
-          if (!res.ok || cancelled) continue;
-          const data = (await res.json()) as { translations?: string[] };
-          const translatedList = data.translations;
-          if (!Array.isArray(translatedList)) continue;
+        // Group into small URL-safe batches (~1200 chars each, max 10 strings)
+        const batches: string[][] = [];
+        let cur: string[] = [];
+        let curLen = 0;
+        for (const k of missingKeys) {
+          if (cur.length >= 10 || curLen + k.length > 1200) {
+            if (cur.length > 0) batches.push(cur);
+            cur = [];
+            curLen = 0;
+          }
+          cur.push(k);
+          curLen += k.length + SEP.length;
+        }
+        if (cur.length > 0) batches.push(cur);
 
-          chunk.forEach((origKey, idx) => {
-            const tr = translatedList[idx];
-            if (!tr) return;
-            cache[origKey] = tr;
-            const targets = pendingNodes.get(origKey) ?? [];
-            for (const { node: tNode, base } of targets) {
-              if (tNode.isConnected) {
-                applyTranslationToNode(tNode, base, tr);
+        // Run up to 3 batches at a time
+        for (let i = 0; i < batches.length; i += 3) {
+          if (cancelled) break;
+          const slice = batches.slice(i, i + 3);
+          const results = await Promise.all(
+            slice.map((batch) => translateBatchBrowser(batch, lang).catch(() => batch))
+          );
+
+          slice.forEach((batch, bIdx) => {
+            const translatedList = results[bIdx];
+            batch.forEach((origKey, idx) => {
+              const tr = translatedList[idx];
+              if (!tr || tr.trim() === origKey) return;
+              cache[origKey] = tr;
+              const targets = pendingNodes.get(origKey) ?? [];
+              for (const { node: tNode, base } of targets) {
+                if (tNode.isConnected) {
+                  applyTranslationToNode(tNode, base, tr);
+                }
               }
-            }
+            });
           });
           saveLangCache(lang, cache);
         }
       } catch {
-        // Graceful offline fallback: Pass 1 dictionary translations remain intact
+        // Graceful offline fallback: Pass 1 dictionary remains active
       } finally {
         for (const k of missingKeys) inflightSet.delete(k);
         if (!cancelled) setIsTranslating(false);
       }
     };
 
-    // Run immediately on next tick + again after React paints route updates for instant real-time switch
     const rafId = window.requestAnimationFrame(() => {
       void translateTree(root);
     });
@@ -215,7 +260,6 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
       if (!cancelled) void translateTree(root);
     }, 80);
 
-    // Observe dynamic panels (e.g., after uploading a file, expanding FAQ, switching tabs)
     let observer: MutationObserver | null = null;
     let debounceTimer: number | null = null;
     if (lang !== "en") {
