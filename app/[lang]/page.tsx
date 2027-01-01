@@ -23,13 +23,13 @@ const OG_LOCALES: Record<Exclude<LangCode, "en">, string> = {
 };
 
 const SEO_TITLES: Record<Exclude<LangCode, "en">, string> = {
-  ar: "أدوات PDF مجانية أونلاين – دمج، ضغط، تحويل إلى Excel و Word | mypdf.site",
-  ta: "இலவச PDF டூல்கள் – இணைப்பு, சுருக்கு, Excel & Word மாற்றம் | mypdf.site",
-  es: "Herramientas PDF Gratis Online – Unir, Comprimir, Excel y Word | mypdf.site",
-  fr: "Outils PDF Gratuits en Ligne – Fusionner, Compresser, Excel & Word | mypdf.site",
-  hi: "फ्री ऑनलाइन PDF टूल्स – मर्ज, कंप्रेस, Excel और Word कन्वर्टर | mypdf.site",
-  de: "Kostenlose PDF-Tools Online – Zusammenfügen, Komprimieren & Excel | mypdf.site",
-  pt: "Ferramentas PDF Grátis Online – Juntar, Comprimir, Excel e Word | mypdf.site",
+  ar: "أدوات PDF مجانية أونلاين – دمج، ضغط، تحويل | mypdf.site",
+  ta: "இலவச PDF டூல்கள் – இணைப்பு, சுருக்கு, மாற்றம் | mypdf.site",
+  es: "Herramientas PDF Gratis – Unir, Comprimir | mypdf.site",
+  fr: "Outils PDF Gratuits – Fusionner, Compresser | mypdf.site",
+  hi: "फ्री PDF टूल्स – मर्ज, कंप्रेस और कन्वर्टर | mypdf.site",
+  de: "Kostenlose PDF-Tools – Verbinden & Komprimieren | mypdf.site",
+  pt: "Ferramentas PDF Grátis – Juntar e Comprimir | mypdf.site",
 };
 
 const SITE_URL = siteConfig.url;
