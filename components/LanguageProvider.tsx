@@ -23,7 +23,8 @@ const LanguageContext = createContext<LanguageContextValue>({
 
 const STORAGE_KEY = "mypdf-site-lang";
 const CACHE_PREFIX = "mypdf-tr-v2:";
-const SKIP_TAGS = new Set(["SCRIPT", "STYLE", "CODE", "PRE", "TEXTAREA", "INPUT", "NOSCRIPT", "SVG"]);
+const SKIP_TAGS = new Set(["SCRIPT", "STYLE", "CODE", "PRE", "TEXTAREA", "INPUT", "NOSCRIPT", "SVG", "IFRAME", "INS"]);
+const SKIP_SELECTOR = "[data-i18n-managed], .adsbygoogle, .google-auto-placed, [data-ad-client], [data-ad-slot], [id^='google_ads_'], [id^='aswift_']";
 const SEP = "\n§§§\n";
 
 function isValidLang(v: string | null): v is LangCode {
@@ -177,7 +178,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
       while (node) {
         const parentEl = node.parentElement;
         const parentTag = parentEl?.tagName;
-        if (parentEl && parentTag && !SKIP_TAGS.has(parentTag) && !parentEl.closest("[data-i18n-managed]")) {
+        if (parentEl && parentTag && !SKIP_TAGS.has(parentTag) && !parentEl.closest(SKIP_SELECTOR)) {
           const current = node.nodeValue ?? "";
           const base = originals.get(node) ?? current;
           const trimmed = base.trim();
